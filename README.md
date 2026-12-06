@@ -2,7 +2,7 @@
 
 ![Don't ask AI to animate: 6 skill effects, 14 AI image calls, 0 artists](media/cover.png)
 
-Seven game skill effects built from **17 AI-generated still images**, a few shapes drawn by code, and one JSON file.
+Eight game skill effects built from **22 AI-generated still images**, a few shapes drawn by code, and one JSON file.
 No artist, no After Effects, no Spine: every effect is plain sprites moved by keyframes, plus particles and screen shake.
 
 | | | |
@@ -23,6 +23,17 @@ No artist, no After Effects, no Spine: every effect is plain sprites moved by ke
 ghost trails and the giant sword are all the **same sprite**: only scale, rotation, keyframes and timing differ.
 
 ![Effect 7 ingredients: 4 Codex calls, all usable on the first try](media/ingredients-round3.png)
+
+### New: War Soul (effect 8)
+
+![War Soul: a giant spirit warrior rises from a soul sigil and cleaves with soul fire](media/war-soul.gif)
+
+A giant war spirit rises out of a soul sigil, its eyes light up, it winds up and cleaves: three soul-fire crescents
+(one sprite, 0.06 s apart, each smaller), an 8-frame soul burst, two shockwaves and a hard shake, then it breaks into
+wisps. **31 layers from 5 AI images.** The spirit is one image drawn twice (a violet echo a beat behind), and the ground
+cracks are Heaven's Blades' golden cracks, re-tinted crimson: no new image needed.
+
+![Effect 8 ingredients: 5 Codex calls, all usable on the first try](media/ingredients-round4.png)
 
 The full write-up (why it works, the numbers, every mistake): [Don't ask AI to animate](https://x.com/hikariraina/status/2129636884460822579).
 
@@ -58,10 +69,10 @@ Everything here runs locally with no build system:
 
 | File | What it is |
 |---|---|
-| `prompts.txt` | The exact prompts: one shared prefix + one subject per image (17 images) |
+| `prompts.txt` | The exact prompts: one shared prefix + one subject per image (22 images) |
 | `gen_images.sh` | Sends each prompt to the Codex CLI and saves the PNGs in `images/` |
-| `images/` | 17 images: 13 from my verification run of the first 6 effects (Codex CLI 0.169.0; the slash was redrawn once) + 4 for Heaven's Blades. Delete any of them to redraw it |
-| `effects.json` | All 7 effects: layers, keyframes, particle emitters, screen shake |
+| `images/` | 22 images: 13 from my verification run of the first 6 effects (Codex CLI 0.169.0; the slash was redrawn once) + 4 for Heaven's Blades + 5 for War Soul. Delete any of them to redraw it |
+| `effects.json` | All 8 effects: layers, keyframes, particle emitters, screen shake |
 | `build.py` | Turns raw images into textures (trim, resize, black → color + alpha, cut grids, measure the meteor) |
 | `player.html` | A small canvas player for the built effects, no dependencies |
 | `media/` | The pictures and GIFs in this README (not needed to run anything) |
@@ -100,11 +111,12 @@ back. Each run gives different art, so **look at every image before you build**:
 - the background must be pure black, with no floor and no shadow;
 - in `explosion-grid.png`, `lightning-grid.png` and `light-burst-grid.png`, the 8 cells must be laid out 4 × 2, frames in order;
 - `holy-sword.png` must point straight down with the tip at the bottom: the tip is the pivot every sword lands on;
+- `war-soul.png` must be the upper body seen from the front, raising its weapon, dissolving into flames at the bottom edge: the bottom center is the pivot. The eye-glint and blade-glow layers of `war_soul` are placed for this drawing: move them if you redraw it;
 - `slash.png` must bulge to the right like `)` (the slash flies right, convex edge first). My first rerun came back
   mirrored; the prompt here is the fixed one;
 - `meteor.png` must fall from the upper left to the lower right (`build.py` measures the rock and the tail direction
   and aims the fall along the tail, so the exact angle doesn't matter);
-- magic circles (`healing-sigil.png`, `thunder-sigil.png`, `sword-sigil.png`) must not contain real-world symbols. The first thunder
+- magic circles (`healing-sigil.png`, `thunder-sigil.png`, `sword-sigil.png`, `soul-sigil.png`) must not contain real-world symbols. The first thunder
   sigil I got had a six-pointed star; the prompt in this kit is the redraw that bans it.
 
 Any other image model works too: save the files under the same names in `images/`.

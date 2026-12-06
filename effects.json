@@ -43,7 +43,19 @@
   "burst-6": {"grid": "light-burst-grid.png", "cell": 5, "size": 300},
   "burst-7": {"grid": "light-burst-grid.png", "cell": 6, "size": 300},
   "burst-8": {"grid": "light-burst-grid.png", "cell": 7, "size": 300},
-  "holy-cracks": {"file": "holy-cracks.png", "size": 420}
+  "holy-cracks": {"file": "holy-cracks.png", "size": 420},
+  "war-soul": {"file": "war-soul.png", "size": 400},
+  "soul-sigil": {"file": "soul-sigil.png", "size": 400},
+  "soul-slash": {"file": "soul-slash.png", "size": 300},
+  "soul-wisp": {"file": "soul-wisp.png", "size": 48},
+  "soul-burst-1": {"grid": "soul-burst-grid.png", "cell": 0, "size": 300},
+  "soul-burst-2": {"grid": "soul-burst-grid.png", "cell": 1, "size": 300},
+  "soul-burst-3": {"grid": "soul-burst-grid.png", "cell": 2, "size": 300},
+  "soul-burst-4": {"grid": "soul-burst-grid.png", "cell": 3, "size": 300},
+  "soul-burst-5": {"grid": "soul-burst-grid.png", "cell": 4, "size": 300},
+  "soul-burst-6": {"grid": "soul-burst-grid.png", "cell": 5, "size": 300},
+  "soul-burst-7": {"grid": "soul-burst-grid.png", "cell": 6, "size": 300},
+  "soul-burst-8": {"grid": "soul-burst-grid.png", "cell": 7, "size": 300}
  },
  "effects": {
   "sword_energy": {
@@ -354,6 +366,46 @@
     {"particles": "dot", "blend": "add", "x": 16.39, "y": 12.412, "z": 6, "delay": 2.1, "emitter": {"count": 9, "emit": 0.06, "life": 0.55, "life_var": 0.15, "angle": 90, "angle_var": 40, "speed": 120, "speed_var": 50, "gravity": [0, 60], "size": [9, 2], "size_var": 3, "area": [8, 50], "color": ["#ffffff", 1, "#ffd77a", 0]}},
     {"particles": "dot", "blend": "add", "x": 9.328, "y": 132.177, "z": 6, "delay": 2.091, "emitter": {"count": 9, "emit": 0.06, "life": 0.55, "life_var": 0.15, "angle": 90, "angle_var": 40, "speed": 120, "speed_var": 50, "gravity": [0, 60], "size": [9, 2], "size_var": 3, "area": [8, 50], "color": ["#ffffff", 1, "#ffd77a", 0]}},
     {"particles": "dot", "blend": "add", "y": 20, "z": 4, "delay": 2.06, "emitter": {"count": 26, "emit": 1, "life": 0.9, "life_var": 0.3, "angle": 90, "angle_var": 20, "speed": 70, "speed_var": 30, "size": [8, 2], "size_var": 2, "area": [200, 70], "color": ["#fff1c2", 1, "#ffa83a", 0]}}
+   ]
+  },
+  "war_soul": {
+   "about": "A giant war spirit rises from a soul sigil, lights its eyes, winds up and cleaves: three soul-fire crescents, an 8-frame soul burst, shockwaves, re-tinted cracks, 2 shakes, then it breaks into wisps.",
+   "duration": 3.3,
+   "camera": {"zoom": 0.92, "center": [0, -40]},
+   "origin": [0, 90],
+   "shake": [{"at": 0.55, "duration": 0.5, "times": 7, "x": 2, "y": 4}, {"at": 1.62, "duration": 0.6, "times": 6, "x": 15, "y": 18}],
+   "layers": [
+    {"image": "glow", "blend": "normal", "y": 40, "z": 0, "keys": [{"t": 0, "s": 14, "a": 0, "tint": "#14040f"}, {"t": 0.3, "s": 16, "a": 0.88}, {"t": 2.5, "s": 16, "a": 0.8}, {"t": 3.3, "s": 17, "a": 0}]},
+    {"image": "soul-sigil", "blend": "add", "x": -150, "y": 0, "z": 1, "fixed": {"sy": 0.5}, "keys": [{"t": 0, "s": 0.3, "r": 0, "a": 0, "tint": "#ffffff"}, {"t": 0.4, "s": 1, "r": 48, "a": 1, "ease": "out"}, {"t": 2.5, "s": 1.06, "r": 160, "a": 0.8}, {"t": 3.1, "s": 1.1, "r": 184, "a": 0}]},
+    {"image": "soul-sigil", "blend": "add", "x": -150, "y": 0, "z": 1, "fixed": {"sy": 0.5}, "keys": [{"t": 0, "s": 0.3, "r": 0, "a": 0, "tint": "#9a48ff"}, {"t": 0.4, "s": 1.1, "r": -36, "a": 0.6, "ease": "out"}, {"t": 2.5, "s": 1.166, "r": -120, "a": 0.48}, {"t": 3.1, "s": 1.21, "r": -138, "a": 0}]},
+    {"particles": "dot", "blend": "add", "x": -150, "y": 10, "z": 3, "emitter": {"count": 36, "emit": 0.5, "life": 0.45, "life_var": 0.12, "angle": 90, "angle_var": 180, "speed": 0, "radial": -360, "size": [10, 3], "size_var": 3, "area": [190, 70], "color": ["#ffd0e6", 1, "#ff2a5a", 0]}},
+    {"particles": "soul-wisp", "blend": "add", "x": -150, "y": 10, "z": 2, "delay": 0.15, "emitter": {"count": 30, "emit": 2.3, "life": 0.9, "life_var": 0.3, "angle": 90, "angle_var": 12, "speed": 110, "speed_var": 40, "size": [44, 14], "size_var": 10, "area": [150, 40], "color": ["#ffd0e6", 0.9, "#ff3fb4", 0]}},
+    {"image": "glow", "blend": "add", "x": -150, "y": 200, "z": 2, "keys": [{"t": 0, "sx": 1.2, "sy": 2, "a": 0, "tint": "#ff2a5a"}, {"t": 0.3, "a": 0}, {"t": 1, "sx": 2.2, "sy": 6.5, "a": 0.55, "ease": "out"}, {"t": 2.2, "sx": 2.2, "sy": 6.8, "a": 0.45}, {"t": 2.8, "sx": 1.6, "sy": 7, "a": 0, "tint": "#9a48ff"}]},
+    {"image": "war-soul", "blend": "add", "z": 4, "pivot": [0.5, 0.02], "keys": [{"t": 0, "x": -150, "y": -70, "sx": 0.75, "sy": 0.35, "r": 0, "a": 0, "tint": "#ff3fb4"}, {"t": 0.3, "a": 0}, {"t": 1, "y": 0, "sx": 1, "sy": 1, "a": 0.88, "tint": "#ffc8dc", "ease": "out"}, {"t": 1.2, "sx": 1.02, "sy": 1.03}, {"t": 1.32, "x": -164, "sx": 1.03, "sy": 1.05, "r": -6, "ease": "out"}, {"t": 1.46, "x": -116, "sx": 1.1, "sy": 1.06, "r": 7, "ease": "in"}, {"t": 1.7, "x": -120, "r": 6, "tint": "#ffe0ec"}, {"t": 2.05, "x": -126, "sx": 1.08, "sy": 1.05, "r": 4, "a": 0.85, "tint": "#ffc8dc"}, {"t": 2.7, "x": -126, "y": 40, "sx": 1.16, "sy": 1.14, "r": 3, "a": 0, "tint": "#9a48ff"}]},
+    {"image": "war-soul", "blend": "add", "z": 3, "pivot": [0.5, 0.02], "delay": 0.07, "keys": [{"t": 0, "x": -150, "y": -70, "sx": 0.802, "sy": 0.367, "r": 0, "a": 0.0, "tint": "#9a48ff"}, {"t": 0.3, "a": 0.0}, {"t": 1, "y": 0, "sx": 1.07, "sy": 1.05, "a": 0.246, "tint": "#9a48ff", "ease": "out"}, {"t": 1.2, "sx": 1.091, "sy": 1.082}, {"t": 1.32, "x": -164, "sx": 1.102, "sy": 1.103, "r": -6, "ease": "out"}, {"t": 1.46, "x": -116, "sx": 1.177, "sy": 1.113, "r": 7, "ease": "in"}, {"t": 1.7, "x": -120, "r": 6, "tint": "#9a48ff"}, {"t": 2.05, "x": -126, "sx": 1.156, "sy": 1.103, "r": 4, "a": 0.238, "tint": "#9a48ff"}, {"t": 2.7, "x": -126, "y": 40, "sx": 1.241, "sy": 1.197, "r": 3, "a": 0.0, "tint": "#9a48ff"}]},
+    {"image": "glow", "blend": "add", "x": -178, "y": 218, "z": 6, "delay": 0.95, "keys": [{"t": 0, "sx": 0.2, "sy": 0.1, "a": 0, "tint": "#ffffff"}, {"t": 0.05, "sx": 1.43, "sy": 0.385, "a": 1, "ease": "out"}, {"t": 0.12, "sx": 1.21, "sy": 0.275, "a": 1}, {"t": 0.45, "sx": 1.76, "sy": 0.11, "a": 0, "tint": "#ff2a5a"}]},
+    {"image": "glow", "blend": "add", "x": -178, "y": 218, "z": 6, "delay": 1.26, "keys": [{"t": 0, "sx": 0.2, "sy": 0.1, "a": 0, "tint": "#ffffff"}, {"t": 0.05, "sx": 1.82, "sy": 0.49, "a": 1, "ease": "out"}, {"t": 0.12, "sx": 1.54, "sy": 0.35, "a": 1}, {"t": 0.45, "sx": 2.24, "sy": 0.14, "a": 0, "tint": "#ff2a5a"}]},
+    {"particles": "dot", "blend": "add", "x": -68, "y": 351, "z": 6, "delay": 1.02, "emitter": {"count": 26, "emit": 0.3, "life": 0.3, "life_var": 0.08, "angle": 90, "angle_var": 180, "speed": 0, "radial": -520, "size": [10, 3], "size_var": 3, "area": [110, 90], "color": ["#ffffff", 1, "#ff3fb4", 0]}},
+    {"image": "glow", "blend": "add", "x": -68, "y": 351, "z": 6, "delay": 1.02, "keys": [{"t": 0, "s": 0.3, "a": 0, "tint": "#ffd0e6"}, {"t": 0.28, "s": 1.6, "a": 0.9, "ease": "in"}, {"t": 0.34, "s": 2.2, "a": 0, "tint": "#ff3fb4"}]},
+    {"image": "soul-slash", "blend": "add", "z": 7, "delay": 1.42, "keys": [{"t": 0, "x": -60, "y": 210, "sx": 0.75, "sy": 1.625, "r": 28, "a": 0}, {"t": 0.03, "a": 1, "sx": 1.125, "ease": "out"}, {"t": 0.16, "x": 140, "y": 80, "sx": 1.25, "sy": 1.875, "r": 38}, {"t": 0.22, "x": 170, "y": 60, "sx": 1.375, "sy": 2, "a": 0}]},
+    {"image": "soul-slash", "blend": "add", "z": 7, "delay": 1.48, "keys": [{"t": 0, "x": -60, "y": 210, "sx": 0.6, "sy": 1.3, "r": 28, "a": 0}, {"t": 0.03, "a": 0.8, "sx": 0.9, "ease": "out"}, {"t": 0.16, "x": 140, "y": 80, "sx": 1, "sy": 1.5, "r": 38}, {"t": 0.22, "x": 170, "y": 60, "sx": 1.1, "sy": 1.6, "a": 0}]},
+    {"image": "soul-slash", "blend": "add", "z": 7, "delay": 1.54, "keys": [{"t": 0, "x": -60, "y": 210, "sx": 0.48, "sy": 1.04, "r": 28, "a": 0}, {"t": 0.03, "a": 0.6, "sx": 0.72, "ease": "out"}, {"t": 0.16, "x": 140, "y": 80, "sx": 0.8, "sy": 1.2, "r": 38}, {"t": 0.22, "x": 170, "y": 60, "sx": 0.88, "sy": 1.28, "a": 0}]},
+    {"image": "glow", "blend": "add", "x": 170, "y": 70, "z": 9, "delay": 1.62, "keys": [{"t": 0, "s": 1, "a": 0, "tint": "#ffffff"}, {"t": 0.04, "s": 6.5, "a": 1, "ease": "out"}, {"t": 0.4, "s": 9, "a": 0, "tint": "#ff2a5a"}]},
+    {"image": "soul-burst-1", "blend": "add", "x": 170, "y": 80, "z": 9, "delay": 1.62, "keys": [{"t": 0, "s": 1.6, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.075, "a": 1}, {"t": 0.1, "a": 0}]},
+    {"image": "soul-burst-2", "blend": "add", "x": 170, "y": 80, "z": 9, "delay": 1.695, "keys": [{"t": 0, "s": 1.6, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.075, "a": 1}, {"t": 0.1, "a": 0}]},
+    {"image": "soul-burst-3", "blend": "add", "x": 170, "y": 80, "z": 9, "delay": 1.77, "keys": [{"t": 0, "s": 1.6, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.075, "a": 1}, {"t": 0.1, "a": 0}]},
+    {"image": "soul-burst-4", "blend": "add", "x": 170, "y": 80, "z": 9, "delay": 1.845, "keys": [{"t": 0, "s": 1.6, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.075, "a": 1}, {"t": 0.1, "a": 0}]},
+    {"image": "soul-burst-5", "blend": "add", "x": 170, "y": 80, "z": 9, "delay": 1.92, "keys": [{"t": 0, "s": 1.6, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.075, "a": 1}, {"t": 0.1, "a": 0}]},
+    {"image": "soul-burst-6", "blend": "add", "x": 170, "y": 80, "z": 9, "delay": 1.995, "keys": [{"t": 0, "s": 1.6, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.075, "a": 1}, {"t": 0.1, "a": 0}]},
+    {"image": "soul-burst-7", "blend": "add", "x": 170, "y": 80, "z": 9, "delay": 2.07, "keys": [{"t": 0, "s": 1.6, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.075, "a": 1}, {"t": 0.1, "a": 0}]},
+    {"image": "soul-burst-8", "blend": "add", "x": 170, "y": 80, "z": 9, "delay": 2.145, "keys": [{"t": 0, "s": 1.6, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.075, "a": 1}, {"t": 0.1, "a": 0}]},
+    {"image": "ring", "blend": "add", "x": 170, "y": 10, "z": 2, "delay": 1.62, "fixed": {"sy": 0.45}, "keys": [{"t": 0, "s": 0.2, "a": 1, "tint": "#ffd0e6"}, {"t": 0.55, "s": 2.4, "a": 0, "tint": "#9a48ff", "ease": "out"}]},
+    {"image": "ring", "blend": "add", "x": 170, "y": 10, "z": 2, "delay": 1.7, "fixed": {"sy": 0.45}, "keys": [{"t": 0, "s": 0.2, "a": 0.8, "tint": "#ff3fb4"}, {"t": 0.55, "s": 1.8, "a": 0, "tint": "#9a48ff", "ease": "out"}]},
+    {"image": "holy-cracks", "blend": "add", "x": 170, "y": 10, "z": 1, "delay": 1.62, "fixed": {"sy": 0.5}, "keys": [{"t": 0, "s": 0.3, "a": 0, "tint": "#ff40ff"}, {"t": 0.07, "s": 0.95, "a": 1, "ease": "out"}, {"t": 0.6, "s": 1, "a": 0.9}, {"t": 1.2, "s": 1.02, "a": 0, "tint": "#8040ff"}]},
+    {"particles": "shard", "blend": "add", "x": 170, "y": 16, "z": 9, "delay": 1.62, "emitter": {"count": 40, "emit": 0.08, "life": 0.55, "life_var": 0.16, "angle": 90, "angle_var": 80, "speed": 430, "speed_var": 150, "gravity": [0, -720], "size": [16, 4], "size_var": 5, "spin_var": 180, "area": [14, 8], "color": ["#ffffff", 1, "#ff2a5a", 0]}},
+    {"particles": "soul-wisp", "blend": "add", "x": 170, "y": 30, "z": 8, "delay": 1.66, "emitter": {"count": 22, "emit": 0.1, "life": 0.9, "life_var": 0.25, "angle": 90, "angle_var": 70, "speed": 220, "speed_var": 80, "gravity": [0, 60], "size": [34, 14], "size_var": 8, "area": [30, 10], "color": ["#ffd0e6", 1, "#9a48ff", 0]}},
+    {"particles": "smoke", "blend": "normal", "x": 170, "y": 6, "z": 2, "delay": 1.64, "emitter": {"count": 14, "emit": 0.08, "life": 1, "life_var": 0.3, "angle": 0, "angle_var": 180, "speed": 170, "speed_var": 60, "size": [70, 140], "size_var": 20, "spin_var": 90, "area": [30, 8], "color": ["#5a2a4a", 0.6, "#2a1426", 0]}},
+    {"particles": "soul-wisp", "blend": "add", "x": -126, "y": 210, "z": 5, "delay": 2.1, "emitter": {"count": 26, "emit": 0.5, "life": 0.9, "life_var": 0.25, "angle": 90, "angle_var": 20, "speed": 140, "speed_var": 50, "size": [52, 14], "size_var": 12, "area": [120, 170], "color": ["#ffd0e6", 1, "#9a48ff", 0]}}
    ]
   }
  }
