@@ -115,7 +115,9 @@ Any other image model works too: save the files under the same names in `images/
 - **Blend:** `add` for fire, lightning and flashes; `normal` for smoke, scorch marks and the dark sky overlay.
 - **Units:** pixels, y up, angles in degrees clockwise, time in seconds.
 
-## License notes
+## License
+
+[MIT](LICENSE): use, change and ship it, in commercial games too. Keep the copyright notice.
 
 The images in `images/` were generated with the Codex CLI from the prompts in `prompts.txt`; the shapes and all code
 are original. No art, data or timeline from any existing game is included.
