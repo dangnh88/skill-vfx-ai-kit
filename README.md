@@ -2,7 +2,7 @@
 
 ![Don't ask AI to animate: 6 skill effects, 14 AI image calls, 0 artists](media/cover.png)
 
-Six game skill effects built from **13 AI-generated still images**, a few shapes drawn by code, and one JSON file.
+Seven game skill effects built from **17 AI-generated still images**, a few shapes drawn by code, and one JSON file.
 No artist, no After Effects, no Spine: every effect is plain sprites moved by keyframes, plus particles and screen shake.
 
 | | | |
@@ -13,6 +13,16 @@ No artist, no After Effects, no Spine: every effect is plain sprites moved by ke
 | **Thunder Judgment**<br>33 layers, 2 strikes, screen shake | **Meteor Storm**<br>54 layers from 3 AI images | **Ice Chain**<br>7 clusters from 1 ice-spike sprite |
 
 <sub>GIFs are 15 fps previews of the article clips. `player.html` in this repo plays the same effects with the same timing; the full-quality capture of my verification run is [`kit-run.mp4`](kit-run.mp4).</sub>
+
+### New: Heaven's Blades (effect 7)
+
+![Heaven's Blades: 12 golden swords rain onto a sigil, then a giant one plunges into the center](media/heavens-blades.gif)
+
+12 golden swords appear in an arc, aim, and rain onto the sigil one by one; then a giant sword plunges into the center:
+8-frame light burst, shockwaves, cracks, a light pillar, 2 shakes. **96 layers from 4 AI images.** The 12 swords, their
+ghost trails and the giant sword are all the **same sprite**: only scale, rotation, keyframes and timing differ.
+
+![Effect 7 ingredients: 4 Codex calls, all usable on the first try](media/ingredients-round3.png)
 
 The full write-up (why it works, the numbers, every mistake): [Don't ask AI to animate](https://x.com/hikariraina/status/2129636884460822579).
 
@@ -48,14 +58,14 @@ Everything here runs locally with no build system:
 
 | File | What it is |
 |---|---|
-| `prompts.txt` | The exact prompts: one shared prefix + one subject per image (13 images) |
+| `prompts.txt` | The exact prompts: one shared prefix + one subject per image (17 images) |
 | `gen_images.sh` | Sends each prompt to the Codex CLI and saves the PNGs in `images/` |
-| `images/` | The 13 images from my verification run (Codex CLI 0.169.0; the slash was redrawn once). Delete any of them to redraw it |
-| `effects.json` | All 6 effects: layers, keyframes, particle emitters, screen shake |
+| `images/` | 17 images: 13 from my verification run of the first 6 effects (Codex CLI 0.169.0; the slash was redrawn once) + 4 for Heaven's Blades. Delete any of them to redraw it |
+| `effects.json` | All 7 effects: layers, keyframes, particle emitters, screen shake |
 | `build.py` | Turns raw images into textures (trim, resize, black → color + alpha, cut grids, measure the meteor) |
 | `player.html` | A small canvas player for the built effects, no dependencies |
 | `media/` | The pictures and GIFs in this README (not needed to run anything) |
-| `kit-run.mp4` | What you should see: the 6 effects from the verification run, played by `player.html` |
+| `kit-run.mp4` | What you should see: the first 6 effects from the verification run, played by `player.html` |
 
 ## Run it
 
@@ -88,12 +98,13 @@ It runs `codex exec --sandbox workspace-write --skip-git-repo-check -` inside th
 back. Each run gives different art, so **look at every image before you build**:
 
 - the background must be pure black, with no floor and no shadow;
-- in `explosion-grid.png` and `lightning-grid.png`, the 8 cells must be laid out 4 × 2, frames in order;
+- in `explosion-grid.png`, `lightning-grid.png` and `light-burst-grid.png`, the 8 cells must be laid out 4 × 2, frames in order;
+- `holy-sword.png` must point straight down with the tip at the bottom: the tip is the pivot every sword lands on;
 - `slash.png` must bulge to the right like `)` (the slash flies right, convex edge first). My first rerun came back
   mirrored; the prompt here is the fixed one;
 - `meteor.png` must fall from the upper left to the lower right (`build.py` measures the rock and the tail direction
   and aims the fall along the tail, so the exact angle doesn't matter);
-- magic circles (`healing-sigil.png`, `thunder-sigil.png`) must not contain real-world symbols. The first thunder
+- magic circles (`healing-sigil.png`, `thunder-sigil.png`, `sword-sigil.png`) must not contain real-world symbols. The first thunder
   sigil I got had a six-pointed star; the prompt in this kit is the redraw that bans it.
 
 Any other image model works too: save the files under the same names in `images/`.
