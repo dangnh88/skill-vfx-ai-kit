@@ -1,9 +1,48 @@
 # Skill VFX kit: AI paints the sprites, code does the motion
 
-Six game skill effects (sword energy, fireball, healing circle, thunder judgment, meteor storm, ice chain) built from
-13 AI-generated still images plus a few shapes drawn by code.
+![Don't ask AI to animate: 6 skill effects, 14 AI image calls, 0 artists](media/cover.png)
+
+Six game skill effects built from **13 AI-generated still images**, a few shapes drawn by code, and one JSON file.
+No artist, no After Effects, no Spine: every effect is plain sprites moved by keyframes, plus particles and screen shake.
+
+| | | |
+|:---:|:---:|:---:|
+| ![Sword Energy](media/sword-energy.gif) | ![Fireball](media/fireball.gif) | ![Healing Circle](media/healing-circle.gif) |
+| **Sword Energy**<br>7 layers, 1 AI image | **Fireball**<br>16 layers, 8-frame explosion | **Healing Circle**<br>1 sigil, squashed flat + counter-rotated |
+| ![Thunder Judgment](media/thunder-judgment.gif) | ![Meteor Storm](media/meteor-storm.gif) | ![Ice Chain](media/ice-chain.gif) |
+| **Thunder Judgment**<br>33 layers, 2 strikes, screen shake | **Meteor Storm**<br>54 layers from 3 AI images | **Ice Chain**<br>7 clusters from 1 ice-spike sprite |
+
+<sub>GIFs are 15 fps previews of the article clips. `player.html` in this repo plays the same effects with the same timing; the full-quality capture of my verification run is [`kit-run.mp4`](kit-run.mp4).</sub>
 
 The full write-up (why it works, the numbers, every mistake): [Don't ask AI to animate](https://x.com/hikariraina/status/2129636884460822579).
+
+## The trick: AI draws stills, code animates them
+
+Don't ask an image model for animation. Ask it for **single sprites on pure black**, then let keyframes do the motion.
+
+![Ingredients: 5 Codex calls, all painted on pure black](media/ingredients-round1.png)
+
+Each effect is a stack of simple layers. The sword energy is one slash sprite used three times, 0.07 s apart:
+
+![Sword energy, layer by layer](media/layers-sword-energy.png)
+
+The healing circle is one top-down sigil, squashed to 0.5 for perspective, plus a counter-rotating copy, a ring, a light pillar and particles:
+
+![Healing circle, layer by layer](media/layers-healing-circle.png)
+
+Animated parts come from **one grid image**, so every frame shares the same palette and style. `build.py` cuts the grid and re-centers each cell:
+
+| Explosion flipbook | Lightning bolts |
+|:---:|:---:|
+| ![8 explosion frames from one grid](media/explosion-frames.png) | ![8 lightning bolts from one grid](media/lightning-grid.png) |
+
+The three ultimates needed 9 more calls:
+
+![Round 2 ingredients](media/ingredients-round2.png)
+
+<sub>The ingredient sheets show the images used in the article. `images/` holds the images from my verification run, so a few of them (the slash, for one) look slightly different.</sub>
+
+## What's inside
 
 Everything here runs locally with no build system:
 
@@ -15,6 +54,7 @@ Everything here runs locally with no build system:
 | `effects.json` | All 6 effects: layers, keyframes, particle emitters, screen shake |
 | `build.py` | Turns raw images into textures (trim, resize, black → color + alpha, cut grids, measure the meteor) |
 | `player.html` | A small canvas player for the built effects, no dependencies |
+| `media/` | The pictures and GIFs in this README (not needed to run anything) |
 | `kit-run.mp4` | What you should see: the 6 effects from the verification run, played by `player.html` |
 
 ## Run it
