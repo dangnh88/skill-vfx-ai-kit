@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill VFX player</title>
+<link rel="icon" href="data:,">
+<style>
+ body{margin:0;background:#0d1117;color:#d8dee8;font:14px system-ui,sans-serif}
+ header{padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ button{background:#26324a;color:#e8eefc;border:1px solid #3c4d70;border-radius:6px;padding:6px 10px;cursor:pointer}
+ button.on{background:#3d5a99}
+ #about{padding:0 12px 8px;color:#9aa6bd;min-height:1.2em}
+ canvas{display:block;margin:0 auto;max-width:100%}
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<div id="about"></div>
+<canvas id="c" width="960" height="540"></canvas>
+<script>
+// Minimal skill-effect player for build/effects.json (made by build.py). No dependencies.
+// URL options: ?fx=<name>  ?t=<seconds> (freeze)  ?shake=0  ?bg=black
+// Testing hook: window.renderAt(name, seconds, {bg:'black'|'grass', shake:true}) draws one frame, returns a PNG data URL.
+//
+// Effect model (see effects.json):
+//  sprite layer   {image, blend, delay, x, y, z, pivot:[px,py], fixed:{sx,sy,r}, keys:[{t,x,y,s|sx|sy,r,a,tint,ease}]}
+//                 keys are interpolated at 60 fps; a missing field keeps its previous value; the layer disappears
+//                 after its last key. pivot is 0..1 with y measured from the bottom (default center).
+//  particle layer {particles:<texture>, blend, delay, x, y, z, emitter:{count, emit, life, life_var, angle, angle_var,
+//                 speed, speed_var, gravity:[x,y], radial, tangential, size:[from,to], size_var, spin:[from,to],
+//                 spin_var, area:[x,y], color:[from, alphaFrom, to, alphaTo]}}   simulated at 45 steps per second.
+//                 emit = seconds of emission (-1 = forever); count = particles in the burst (forever: alive at once).
+//  shake          [{at, duration, times, x, y}]: decaying sine on the whole scene; the latest mark that started wins.
+const q=new URLSearchParams(location.search);
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const BLEND={add:'lighter',normal:'source-over',screen:'screen'};
+const EASE={linear:p=>p,out:p=>1-(1-p)**3,in:p=>p**3,out2:p=>1-(1-p)**2};
+const mix=(a,b,t)=>a+(b-a)*t;
+let data,tex={},grass;
+
+function load(src){return new Promise((ok,fail)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>fail(Error('cannot load '+src));i.src=src})}
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+
+// multiply an image by a color (cached, colors rounded to steps of 8)
+const tintCache=new Map();
+function tinted(img,name,r,g,b){
+ r=Math.min(255,Math.round(r/8)*8);g=Math.min(255,Math.round(g/8)*8);b=Math.min(255,Math.round(b/8)*8);
+ if(r===255&&g===255&&b===255)return img;
+ const key=name+'|'+r+','+g+','+b;
+ let c=tintCache.get(key);
+ if(!c){
+  c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  const g2=c.getContext('2d',{willReadFrequently:true});g2.drawImage(img,0,0);
+  const d=g2.getImageData(0,0,c.width,c.height),px=d.data;
+  for(let i=0;i<px.length;i+=4){px[i]=px[i]*r/255;px[i+1]=px[i+1]*g/255;px[i+2]=px[i+2]*b/255}
+  g2.putImageData(d,0,0);tintCache.set(key,c);
+ }
+ return c;
+}
+
+// keys: fill missing fields from the previous key, convert time to 60 fps frames
+function prepareSprite(l){
+ let prev={x:0,y:0,sx:1,sy:1,r:0,a:1,tint:'#ffffff'};
+ l.frames=l.keys.map(k=>{
+  const s=k.s;
+  const f={f:Math.round(k.t*60),x:k.x??prev.x,y:k.y??prev.y,sx:k.sx??s??prev.sx,sy:k.sy??s??prev.sy,
+   r:k.r??prev.r,a:k.a??prev.a,rgb:hex(k.tint??prev.tint),tint:k.tint??prev.tint,ease:EASE[k.ease??'linear']};
+  prev=f;return f;
+ });
+}
+function drawSprite(l,age){
+ const frame=age*60,F=l.frames,end=F.at(-1).f+1;
+ if(frame>=end)return;
+ let i=-1;for(let j=0;j<F.length;j++)if(F[j].f<=frame)i=j;
+ if(i<0)return;
+ const k=F[i],n=F[i+1]??k,p=n.ease((frame-k.f)/Math.max(1,n.f-k.f));
+ const img=tex[l.image],[px,py]=l.pivot??[.5,.5],fx=l.fixed??{};
+ ctx.save();
+ ctx.rotate((fx.r??0)*Math.PI/180);ctx.scale(fx.sx??1,fx.sy??1);
+ ctx.translate(mix(k.x,n.x,p),-mix(k.y,n.y,p));ctx.rotate(mix(k.r,n.r,p)*Math.PI/180);ctx.scale(mix(k.sx,n.sx,p),mix(k.sy,n.sy,p));
+ ctx.globalAlpha=Math.max(0,Math.min(1,mix(k.a,n.a,p)));
+ const art=tinted(img,l.image,mix(k.rgb[0],n.rgb[0],p),mix(k.rgb[1],n.rgb[1],p),mix(k.rgb[2],n.rgb[2],p));
+ ctx.drawImage(art,-img.width*px,-img.height*(1-py));
+ ctx.restore();
+}
+
+// particles: deterministic emitter, re-simulated from 0 when time goes backwards
+function prepareParticles(l,index){
+ const e=l.emitter,emit=e.emit??0.2;
+ l.cfg={count:e.count,emit,life:e.life,lifeVar:e.life_var??0,angle:e.angle??90,angleVar:e.angle_var??0,speed:e.speed??100,
+  speedVar:e.speed_var??0,g:e.gravity??[0,0],radial:e.radial??0,tan:e.tangential??0,size:e.size??[16,4],sizeVar:e.size_var??0,
+  spin:e.spin??[0,0],spinVar:e.spin_var??0,area:e.area??[0,0],c0:hex(e.color[0]),a0:e.color[1],c1:hex(e.color[2]),a1:e.color[3]};
+ l.cfg.max=emit<0?e.count:Math.max(e.count,e.count*e.life/emit);
+ l.seed0=(index*2654435761+12345)>>>0;
+ l.state=null;
+}
+function stepParticles(l,ticks){
+ const c=l.cfg,dt=1/45;
+ if(!l.state||ticks<l.state.tick)l.state={tick:0,credit:0,seed:l.seed0,all:[]};
+ const s=l.state;
+ const vary=(v,d)=>{s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return v+(2*s.seed/4294967296-1)*(d||0)};
+ while(s.tick<ticks){
+  if(c.emit<0||s.tick*dt<c.emit){
+   s.credit+=dt*c.max/c.life;
+   while(s.credit>=1&&s.all.length<c.max){
+    s.credit--;
+    const ang=vary(c.angle,c.angleVar)*Math.PI/180,sp=vary(c.speed,c.speedVar);
+    s.all.push({x:vary(0,c.area[0]),y:vary(0,c.area[1]),vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:vary(c.life,c.lifeVar),age:0,
+     from:vary(c.size[0],c.sizeVar),to:c.size[1],rot:vary(c.spin[0],c.spinVar),endRot:vary(c.spin[1],c.spinVar)});
+   }
+  }
+  for(const p of s.all){
+   const len=Math.hypot(p.x,p.y)||1,ux=p.x/len,uy=p.y/len;
+   p.vx+=(c.g[0]+ux*c.radial-uy*c.tan)*dt;p.vy+=(c.g[1]+uy*c.radial+ux*c.tan)*dt;
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.age+=dt;
+  }
+  s.all=s.all.filter(p=>p.age<p.life);s.tick++;
+ }
+}
+function drawParticles(l,age){
+ stepParticles(l,Math.round(age*45));
+ const c=l.cfg,img=tex[l.particles];
+ for(const p of l.state.all){
+  const t=p.age/p.life,size=Math.max(0,mix(p.from,p.to,t)),step=Math.round(t*15)/15;
+  ctx.save();ctx.translate(p.x,-p.y);ctx.rotate(mix(p.rot,p.endRot,t)*Math.PI/180);
+  ctx.globalAlpha=Math.max(0,Math.min(1,mix(c.a0,c.a1,t)));
+  ctx.drawImage(tinted(img,l.particles,mix(c.c0[0],c.c1[0],step),mix(c.c0[1],c.c1[1],step),mix(c.c0[2],c.c1[2],step)),-size/2,-size/2,size,size);
+  ctx.restore();
+ }
+}
+
+function shakeOffset(list,age){
+ let pick=null;for(const s of list??[])if(s.at<=age&&(!pick||s.at>=pick.at))pick=s;
+ if(!pick||!pick.duration)return [0,0];
+ const p=(age-pick.at)/pick.duration;if(p<=0||p>=1)return [0,0];
+ const w=Math.sin(p*2*Math.PI*pick.times)*(1-p);return [pick.x*w,-pick.y*w];
+}
+function makeGrass(){
+ const g=document.createElement('canvas');g.width=1000;g.height=580;const c=g.getContext('2d');
+ c.fillStyle='#4f6b33';c.fillRect(0,0,1000,580);
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<5200;i++){const x=rnd()*1000,y=rnd()*580,l=rnd();
+  c.fillStyle=l<0.5?`rgba(38,58,24,${0.25+rnd()*0.3})`:`rgba(120,150,70,${0.15+rnd()*0.25})`;c.fillRect(x,y,1+rnd()*2,2+rnd()*4)}
+ for(let i=0;i<14;i++){const x=rnd()*1000,y=rnd()*580,r=40+rnd()*90,gr=c.createRadialGradient(x,y,0,x,y,r);
+  gr.addColorStop(0,'rgba(140,120,70,.18)');gr.addColorStop(1,'rgba(140,120,70,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,2*r,2*r)}
+ return g;
+}
+
+function render(name,t,opt={}){
+ const fx=data.effects[name],bg=opt.bg??q.get('bg')??'grass',shake=opt.shake??q.get('shake')!=='0';
+ const [ox,oy]=shake&&bg!=='black'?shakeOffset(fx.shake,t):[0,0];
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ if(bg==='black'){ctx.fillStyle='#000';ctx.fillRect(0,0,960,540)}else ctx.drawImage(grass,-20+ox,-20+oy);
+ const z=fx.camera.zoom,[cx,cy]=fx.camera.center;
+ ctx.setTransform(z,0,0,z,480-cx*z+ox,300-cy*z+oy);ctx.translate(fx.origin[0],fx.origin[1]);
+ for(const l of fx.sorted){
+  const age=t-(l.delay??0);if(age<0)continue;
+  ctx.save();ctx.translate(l.x??0,-(l.y??0));ctx.globalCompositeOperation=BLEND[l.blend??'normal'];
+  if(l.keys)drawSprite(l,age);else drawParticles(l,age);
+  ctx.restore();
+ }
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+}
+window.renderAt=(name,t,opt)=>{render(name,t,opt);return canvas.toDataURL('image/png')};
+
+async function boot(){
+ data=await fetch('build/effects.json').then(r=>{if(!r.ok)throw Error('build/effects.json not found: run build.py');return r.json()});
+ await Promise.all(Object.keys(data.textures).map(async n=>{tex[n]=await load('build/textures/'+n+'.png')}));
+ for(const fx of Object.values(data.effects)){
+  fx.layers.forEach((l,i)=>l.keys?prepareSprite(l):prepareParticles(l,i));
+  fx.sorted=fx.layers.map((l,i)=>[l,i]).sort((a,b)=>(a[0].z??0)-(b[0].z??0)||a[1]-b[1]).map(a=>a[0]);
+ }
+ grass=makeGrass();
+ const names=Object.keys(data.effects),bar=document.getElementById('bar');
+ let cur=names.includes(q.get('fx'))?q.get('fx'):names[0],clock=0,last=performance.now();
+ const buttons=names.map(n=>{const b=document.createElement('button');b.textContent=n.replace(/_/g,' ');
+  b.onclick=()=>{cur=n;clock=0;sync()};bar.append(b);return b});
+ const sync=()=>{buttons.forEach((b,i)=>b.classList.toggle('on',names[i]===cur));document.getElementById('about').textContent=data.effects[cur].about??''};
+ sync();window.ready=true;
+ if(q.has('t')){render(cur,Number(q.get('t')));return}
+ const tick=now=>{clock+=Math.min(0.05,(now-last)/1000);last=now;
+  if(clock>data.effects[cur].duration+0.4)clock=0;     // short pause, then loop
+  render(cur,clock);requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+}
+boot().catch(e=>{document.getElementById('about').textContent='Error: '+e.message;console.error(e)});
+</script>
+</body>
+</html>
