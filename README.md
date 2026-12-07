@@ -1,6 +1,6 @@
 # Skill VFX kit: AI paints the sprites, code does the motion
 
-![Don't ask AI to animate: 6 skill effects, 14 AI image calls, 0 artists](media/cover.png)
+![Don't ask AI to animate: 9 skill effects, 30 AI image calls, 0 artists](media/cover.png)
 
 Nine game skill effects built from **28 AI-generated still images** (plus one AI-painted stone floor), a few shapes drawn
 by code, and one JSON file.
@@ -13,7 +13,7 @@ No artist, no After Effects, no Spine: every effect is plain sprites moved by ke
 | ![Thunder Judgment](media/thunder-judgment.gif) | ![Meteor Storm](media/meteor-storm.gif) | ![Ice Chain](media/ice-chain.gif) |
 | **Thunder Judgment**<br>33 layers, 2 strikes, screen shake | **Meteor Storm**<br>54 layers from 3 AI images | **Ice Chain**<br>7 clusters from 1 ice-spike sprite |
 
-<sub>GIFs are 15 fps captures of `player.html` from this repo, on the stone arena floor. [`kit-run.mp4`](kit-run.mp4) is the full-quality capture of my first verification run (the first 6 effects, on the old grass backdrop).</sub>
+<sub>GIFs are 15 fps captures of `player.html` from this repo, on the stone arena floor. [`kit-run.mp4`](kit-run.mp4) is the full-quality capture: all 9 effects back to back, 30 fps, no re-timing.</sub>
 
 ### New: Heaven's Blades (effect 7)
 
@@ -94,7 +94,7 @@ Everything here runs locally with no build system:
 | `build.py` | Turns raw images into textures (trim, resize, black → color + alpha, cut grids, measure the meteor) and crops the floor |
 | `player.html` | A small canvas player for the built effects, no dependencies |
 | `media/` | The pictures and GIFs in this README (not needed to run anything) |
-| `kit-run.mp4` | What you should see: the first 6 effects from the verification run, played by `player.html` |
+| `kit-run.mp4` | What you should see: all 9 effects back to back (21.5 s), played by `player.html` on the stone floor |
 
 ## Run it
 
