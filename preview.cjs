@@ -10,6 +10,10 @@ const read = file => fs.readFileSync(path.join(build, file));
 const uri = (type, bytes) => 'data:' + type + ';base64,' + bytes.toString('base64');
 
 const settings = {
+  meteorfall: {
+    title:'Meteorfall', peak:1.80, breakup:2.28,
+    samples:[0,.27,.55,.85,1.25,1.5,1.60,98/60,1.65,1.70,104/60,1.80,1.82,1.96,2.10,2.25,2.43,2.65,2.90]
+  },
   astral_orrery: {
     title:'Astral Orrery', peak:1.90, breakup:2.43,
     samples:[0,.22,.48,.75,1,1.25,1.40,1.45,1.58,1.60,1.67,1.73,1.80,1.90,2.15,2.28,2.43,2.64,2.85,2.97]
@@ -46,9 +50,9 @@ function bundle() {
   spec.textures = Object.fromEntries(names.map(n => [n, spec.textures[n]]));
   const images = Object.fromEntries(names.map(n => [n, uri('image/png', read('textures/'+n+'.png'))]));
   let html = fs.readFileSync(path.join(root, 'player.html'), 'utf8');
-  if(id==='astral_orrery'){
+  if(id==='astral_orrery'||id==='meteorfall'){
     const renderer=fs.readFileSync(path.join(root,id,'render.mjs'),'utf8').replace('export function draw','function draw');
-    html=html.replace("import('./astral_orrery/render.mjs')",()=>`(()=>{\n${renderer}\nreturn {draw}})()`);
+    html=html.replace(`import('./${id}/render.mjs')`,()=>`(()=>{\n${renderer}\nreturn {draw}})()`);
   }
   for (const [key, value] of [
     ["'build/effects.json'", JSON.stringify(uri('application/json', Buffer.from(JSON.stringify(spec))))],

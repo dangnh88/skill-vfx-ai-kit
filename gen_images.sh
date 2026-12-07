@@ -7,7 +7,7 @@
 # "file | subject"; the prompt sent is PREFIX + subject + a save instruction. Files that already
 # exist are skipped, so you can delete one bad image and run again to redraw just that one.
 # Files named bg-*.png are backgrounds (the floor under the effects): they get no PREFIX.
-# Set LUNAR_REFERENCE, TIDEBREAKER_REFERENCE, CELESTIAL_REFERENCE, FAN_REFERENCE, SEAL_REFERENCE, LOTUS_REFERENCE or ORRERY_REFERENCE for concept art.
+# Set LUNAR_REFERENCE, TIDEBREAKER_REFERENCE, CELESTIAL_REFERENCE, FAN_REFERENCE, SEAL_REFERENCE, LOTUS_REFERENCE, ORRERY_REFERENCE or METEORFALL_REFERENCE for concept art.
 set -uo pipefail
 
 KIT="$(cd "$(dirname "$0")" && pwd)"
@@ -38,6 +38,10 @@ if [[ -n "${ORRERY_REFERENCE:-}" && "$ORRERY_REFERENCE" != /* ]]; then
   ORRERY_REFERENCE="$PWD/$ORRERY_REFERENCE"
 fi
 
+if [[ -n "${METEORFALL_REFERENCE:-}" && "$METEORFALL_REFERENCE" != /* ]]; then
+  METEORFALL_REFERENCE="$PWD/$METEORFALL_REFERENCE"
+fi
+
 gen() {
   local file="$1" subject="$2"
   local path="$OUT/$file"
@@ -56,6 +60,8 @@ gen() {
     args+=(--image "$OUT/seal-summon.png")
   elif [[ "$file" == seal-* && -n "${SEAL_REFERENCE:-}" ]]; then
     args+=(--image "$SEAL_REFERENCE")
+  elif [[ "$file" == meteorfall-* && -n "${METEORFALL_REFERENCE:-}" ]]; then
+    args+=(--image "$METEORFALL_REFERENCE")
   elif [[ "$file" == astral-* && -n "${ORRERY_REFERENCE:-}" ]]; then
     args+=(--image "$ORRERY_REFERENCE")
   elif [[ "$file" == lotus-* && -n "${LOTUS_REFERENCE:-}" ]]; then
@@ -73,7 +79,7 @@ gen() {
 
 for prompts in "$KIT/prompts.txt" "$KIT/lunar_judgment/prompts.txt" "$KIT/tidebreaker_leviathan/prompts.txt" \
                "$KIT/ten_thousand_swords_return/prompts.txt" "$KIT/heavenly_sword_fan/prompts.txt" \
-               "$KIT/celestial_seal/prompts.txt" "$KIT/crimson_lotus_eruption/prompts.txt" "$KIT/astral_orrery/prompts.txt"; do
+               "$KIT/celestial_seal/prompts.txt" "$KIT/crimson_lotus_eruption/prompts.txt" "$KIT/astral_orrery/prompts.txt" "$KIT/meteorfall/prompts.txt"; do
   [[ -f "$prompts" ]] || continue
   PREFIX="$(sed -n 's/^# PREFIX = //p' "$prompts")"
   while IFS= read -r line; do

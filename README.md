@@ -2,7 +2,7 @@
 
 ![Don't ask AI to animate: 9 skill effects, 30 AI image calls, 0 artists](media/cover.png)
 
-Sixteen game skill effects built from **55 AI-generated still images**, two painted floors and code.
+Seventeen game skill effects built from **57 AI-generated still images**, three painted floors and code.
 The browser player combines keyframed sprites, particles, camera shake and projected geometry.
 
 | | | |
@@ -12,7 +12,15 @@ The browser player combines keyframed sprites, particles, camera shake and proje
 | ![Thunder Judgment](media/thunder-judgment.gif) | ![Meteor Storm](media/meteor-storm.gif) | ![Ice Chain](media/ice-chain.gif) |
 | **Thunder Judgment**<br>33 layers, 2 strikes, screen shake | **Meteor Storm**<br>54 layers from 3 AI images | **Ice Chain**<br>7 clusters from 1 ice-spike sprite |
 
-<sub>The original [showreel](kit-run.mp4) covers effects 1–9 at 30 fps. Effects 10–16 have individual 60 fps clips below.</sub>
+<sub>The original [showreel](kit-run.mp4) covers effects 1–9 at 30 fps. Effects 10–17 have individual 60 fps clips below.</sub>
+
+### Meteorfall (effect 17)
+
+[![A fractured basalt meteor hits a red magic circle in a torchlit courtyard](meteorfall/qa/canvas/floor-1.80.png)](media/meteorfall.mp4)
+
+The meteor accelerates into the seal and holds for five frames. Slabs of stone lift off the floor before a ring of fire spreads across the courtyard.
+
+[Watch the three-second cast](media/meteorfall.mp4) · [Watch the version that opens on impact](media/meteorfall-x.mp4) · [Art, timing and playback](meteorfall/README.md)
 
 ### Astral Orrery (effect 16)
 
@@ -148,14 +156,14 @@ Everything here runs locally with no build system:
 
 | File | What it is |
 |---|---|
-| `prompts.txt` | Prompts for the first 28 effect images and the floor. Additional prompts live under [Lunar Judgment](lunar_judgment/prompts.txt), [Tidebreaker Leviathan](tidebreaker_leviathan/prompts.txt), [Ten Thousand Swords Return](ten_thousand_swords_return/prompts.txt), [Heavenly Sword Fan](heavenly_sword_fan/prompts.txt), [Celestial Seal](celestial_seal/prompts.txt), [Crimson Lotus Eruption](crimson_lotus_eruption/prompts.txt) and [Astral Orrery](astral_orrery/prompts.txt) |
+| `prompts.txt` | Prompts for the first 28 effect images and the floor. Additional prompts live under [Lunar Judgment](lunar_judgment/prompts.txt), [Tidebreaker Leviathan](tidebreaker_leviathan/prompts.txt), [Ten Thousand Swords Return](ten_thousand_swords_return/prompts.txt), [Heavenly Sword Fan](heavenly_sword_fan/prompts.txt), [Celestial Seal](celestial_seal/prompts.txt), [Crimson Lotus Eruption](crimson_lotus_eruption/prompts.txt), [Astral Orrery](astral_orrery/prompts.txt) and [Meteorfall](meteorfall/prompts.txt) |
 | `gen_images.sh` | Sends each prompt to the Codex CLI and saves the PNGs in `images/` |
-| `images/` | 55 painted effect images, two stone floors and one generated disk mask |
-| `effects.json` | Layers, keyframes, particle emitters, camera shake and stage settings for all 16 effects |
-| `preview.cjs` | Bundles standalone players and exports frames for Tidebreaker Leviathan, Ten Thousand Swords Return, Heavenly Sword Fan, Celestial Seal, Crimson Lotus Eruption and Astral Orrery |
+| `images/` | 57 painted effect images, three stone floors and one generated disk mask |
+| `effects.json` | Layers, keyframes, particle emitters, camera shake and stage settings for all 17 effects |
+| `preview.cjs` | Bundles standalone players and exports frames for Tidebreaker Leviathan, Ten Thousand Swords Return, Heavenly Sword Fan, Celestial Seal, Crimson Lotus Eruption, Astral Orrery and Meteorfall |
 | `build.py` | Turns raw images into textures (trim, resize, black → color + alpha, cut grids, measure the meteor) and crops the floor |
 | `player.html` | A small canvas player for the built effects, no dependencies |
-| `media/` | The pictures and GIFs in this README (not needed to run anything) |
+| `media/` | The pictures, videos and GIFs in this README (not needed to run anything) |
 | `kit-run.mp4` | Original reel with the first 9 effects back to back (21.5 s), played by `player.html` on the stone floor |
 
 ## Run it
@@ -175,13 +183,13 @@ Player options: `?fx=meteor_storm` picks an effect, `?t=1.2` freezes at 1.2 s, `
 
 ```bash
 # Move aside only the images you want to redraw. Keep the originals for comparison.
-./gen_images.sh images 4              # skips existing artwork across all seven prompt lists
+./gen_images.sh images 4              # skips existing artwork across all prompt lists
 python3 lunar_judgment/make_mask.py .     # recreate the geometric disk if missing
 python3 build.py
 ```
 
 `gen_images.sh` sends each subject to Codex using this format.
-Set `LUNAR_REFERENCE`, `TIDEBREAKER_REFERENCE`, `CELESTIAL_REFERENCE`, `FAN_REFERENCE`, `SEAL_REFERENCE` or `LOTUS_REFERENCE` to an image path to attach the corresponding concept.
+Set `LUNAR_REFERENCE`, `TIDEBREAKER_REFERENCE`, `CELESTIAL_REFERENCE`, `FAN_REFERENCE`, `SEAL_REFERENCE`, `LOTUS_REFERENCE`, `ORRERY_REFERENCE` or `METEORFALL_REFERENCE` to an image path to attach the corresponding concept.
 
 ```
 <PREFIX> <subject> Save the image as <full path>. Do not write any code files, just generate and save the image.

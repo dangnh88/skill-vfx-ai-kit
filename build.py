@@ -19,6 +19,7 @@ Missing images stop the build (an effect renderer silently draws nothing when an
 import json
 import math
 import random
+import shutil
 import sys
 from pathlib import Path
 
@@ -205,6 +206,10 @@ def main(images):
         save_background(Image.open(images / spec['background']['file']), OUT / 'background.jpg')
     measured, sheets = {}, {}
     for name, t in spec['textures'].items():
+        if t.get('preserveLayout'):
+            # Atlas coordinates and alpha are part of the renderer's contract.
+            shutil.copyfile(images / t['file'], OUT / 'textures' / f'{name}.png')
+            continue
         if 'astralPart' in t:
             from astral_orrery.textures import extract
             tex = extract(Image.open(images / t['file']), t['astralPart'], t['size'])

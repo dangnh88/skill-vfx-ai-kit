@@ -2,6 +2,9 @@
  "units": "px, y up, angles in degrees clockwise, time in seconds",
  "background": {"file": "bg-tiles.png", "note": "the floor the effects are shown on (a backdrop, not a VFX sprite: kept as is)"},
  "textures": {
+  "meteorfall-court": {"file":"meteorfall-court.png","preserveLayout":true},
+  "meteorfall-atlas": {"file":"meteorfall-atlas.png","preserveLayout":true},
+  "meteorfall-fire": {"file":"meteorfall-fire.png","preserveLayout":true},
   "astral-court": {"file":"astral-court.png","astralPart":"court","size":2000},
   "astral-mage": {"file":"astral-atlas.png","astralPart":"mage","size":600},
   "astral-book": {"file":"astral-atlas.png","astralPart":"book","size":256},
@@ -789,6 +792,18 @@
    "timing": {"lock":1.45,"release":1.60,"contact":1.73,"fade":2.15,"end":3},
    "shake": [{"at":1.45,"duration":0.09,"times":1,"x":0.4,"y":0.8},{"at":1.73,"duration":0.32,"times":2.35,"x":1.5,"y":3.5}],
    "layers": [{"orrery":"chart","z":1},{"orrery":"instrument","z":2},{"orrery":"mage","role":"caster","z":3}]
+  },
+  "meteorfall": {
+   "about": "Meteorfall · A basalt meteor strikes the red seal. Stone breaks loose before the fire sweeps across the court.",
+   "duration": 3,
+   "camera": {"zoom":1,"center":[0,0]},
+   "origin": [-480,-300],
+   "sound": "meteorfall/meteorfall.wav",
+   "stage": "meteorfall-court",
+   "assets": ["meteorfall-atlas","meteorfall-fire"],
+   "timing": {"summon":0.55,"dive":1.25,"contact":1.65,"release":1.7333333333333334,"fade":2.25,"end":3},
+   "shake": [{"at":1.65,"duration":0.24,"times":2.35,"x":3.4,"y":8.6}],
+   "layers": [{"meteorfall":"ground","z":1},{"meteorfall":"strike","z":2},{"meteorfall":"mage","role":"caster","z":3}]
   }
  }
 }
