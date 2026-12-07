@@ -19,8 +19,8 @@
 <canvas id="c" width="960" height="540"></canvas>
 <script>
 // Minimal skill-effect player for build/effects.json (made by build.py). No dependencies.
-// URL options: ?fx=<name>  ?t=<seconds> (freeze)  ?shake=0  ?bg=black
-// Testing hook: window.renderAt(name, seconds, {bg:'black'|'grass', shake:true}) draws one frame, returns a PNG data URL.
+// URL options: ?fx=<name>  ?t=<seconds> (freeze)  ?shake=0  ?bg=floor|grass|black  (floor = build/background.jpg, the default)
+// Testing hook: window.renderAt(name, seconds, {bg:'floor'|'grass'|'black', shake:true}) draws one frame, returns a PNG data URL.
 //
 // Effect model (see effects.json):
 //  sprite layer   {image, blend, delay, x, y, z, pivot:[px,py], fixed:{sx,sy,r}, keys:[{t,x,y,s|sx|sy,r,a,tint,ease}]}
@@ -36,7 +36,7 @@ const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
 const BLEND={add:'lighter',normal:'source-over',screen:'screen'};
 const EASE={linear:p=>p,out:p=>1-(1-p)**3,in:p=>p**3,out2:p=>1-(1-p)**2};
 const mix=(a,b,t)=>a+(b-a)*t;
-let data,tex={},grass;
+let data,tex={},grass,floor;
 
 function load(src){return new Promise((ok,fail)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>fail(Error('cannot load '+src));i.src=src})}
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -147,10 +147,10 @@ function makeGrass(){
 }
 
 function render(name,t,opt={}){
- const fx=data.effects[name],bg=opt.bg??q.get('bg')??'grass',shake=opt.shake??q.get('shake')!=='0';
+ const fx=data.effects[name],bg=opt.bg??q.get('bg')??(floor?'floor':'grass'),shake=opt.shake??q.get('shake')!=='0';
  const [ox,oy]=shake&&bg!=='black'?shakeOffset(fx.shake,t):[0,0];
  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
- if(bg==='black'){ctx.fillStyle='#000';ctx.fillRect(0,0,960,540)}else ctx.drawImage(grass,-20+ox,-20+oy);
+ if(bg==='black'){ctx.fillStyle='#000';ctx.fillRect(0,0,960,540)}else ctx.drawImage(bg==='floor'&&floor?floor:grass,-20+ox,-20+oy);
  const z=fx.camera.zoom,[cx,cy]=fx.camera.center;
  ctx.setTransform(z,0,0,z,480-cx*z+ox,300-cy*z+oy);ctx.translate(fx.origin[0],fx.origin[1]);
  for(const l of fx.sorted){
@@ -171,6 +171,7 @@ async function boot(){
   fx.sorted=fx.layers.map((l,i)=>[l,i]).sort((a,b)=>(a[0].z??0)-(b[0].z??0)||a[1]-b[1]).map(a=>a[0]);
  }
  grass=makeGrass();
+ if(data.background)floor=await load('build/background.jpg');
  const names=Object.keys(data.effects),bar=document.getElementById('bar');
  let cur=names.includes(q.get('fx'))?q.get('fx'):names[0],clock=0,last=performance.now();
  const buttons=names.map(n=>{const b=document.createElement('button');b.textContent=n.replace(/_/g,' ');

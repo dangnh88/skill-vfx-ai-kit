@@ -10,6 +10,7 @@ What it does, per texture in effects.json:
   grid     cuts one cell of a 4x2 sheet and moves the cell's brightness centroid to the frame center, so flipbook
            frames don't jitter. `vertical: true` (lightning) only centers horizontally and keeps both ends.
   draw     simple shapes drawn by code: ring, glow, dot, shard, smoke (white, tinted by keys at runtime).
+  background  "background": {"file"}: the floor image, cover-cropped to 1000x580 -> build/background.jpg.
   measure  "head": finds where the meteor's rock is (the far end of the bright streak) and which way the tail points.
            Layers with "aim_from_tail" get that pivot and start `aim_from_tail` px back along the tail.
 Missing images stop the build (an effect renderer silently draws nothing when an image is missing).
@@ -164,13 +165,27 @@ SHAPES = {'ring': draw_ring, 'glow': draw_glow, 'dot': draw_dot, 'shard': draw_s
 
 # ---------- build ----------
 
+def save_background(img, path, size=(1000, 580)):
+    """Cover-crop the floor to the player's backdrop size (960x540 canvas + 20 px each side for screen shake)."""
+    img = img.convert('RGB')
+    k = max(size[0] / img.width, size[1] / img.height)
+    img = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
+    x, y = (img.width - size[0]) // 2, (img.height - size[1]) // 2
+    img.crop((x, y, x + size[0], y + size[1])).save(path, quality=90)
+    print(f'background         {size[0]}x{size[1]} -> {path.name}')
+
+
 def main(images):
     spec = json.loads((KIT / 'effects.json').read_text())
     (OUT / 'textures').mkdir(parents=True, exist_ok=True)
-    missing = sorted({t.get('file') or t.get('grid') for t in spec['textures'].values() if 'draw' not in t}
-                     - {p.name for p in images.glob('*.png')})
+    wanted = {t.get('file') or t.get('grid') for t in spec['textures'].values() if 'draw' not in t}
+    if 'background' in spec:
+        wanted.add(spec['background']['file'])
+    missing = sorted(wanted - {p.name for p in images.glob('*.png')})
     if missing:
         raise SystemExit(f'missing images in {images}: {", ".join(missing)}  (run gen_images.sh first)')
+    if 'background' in spec:
+        save_background(Image.open(images / spec['background']['file']), OUT / 'background.jpg')
     measured, sheets = {}, {}
     for name, t in spec['textures'].items():
         if 'draw' in t:

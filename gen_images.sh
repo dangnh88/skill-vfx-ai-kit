@@ -6,6 +6,7 @@
 # Needs: codex CLI, logged in (https://github.com/openai/codex). Each line of prompts.txt is
 # "file | subject"; the prompt sent is PREFIX + subject + a save instruction. Files that already
 # exist are skipped, so you can delete one bad image and run again to redraw just that one.
+# Files named bg-*.png are backgrounds (the floor under the effects): they get no PREFIX.
 set -uo pipefail
 
 KIT="$(cd "$(dirname "$0")" && pwd)"
@@ -19,6 +20,7 @@ gen() {
   local file="$1" subject="$2"
   local path="$OUT/$file"
   local prompt="$PREFIX $subject Save the image as $path . Do not write any code files, just generate and save the image."
+  [[ "$file" == bg-* ]] && prompt="$subject Save the image as $path . Do not write any code files, just generate and save the image."
   printf '%s' "$prompt" | (cd "$OUT" && codex exec --sandbox workspace-write --skip-git-repo-check -) > "$OUT/.${file%.png}.log" 2>&1
   if [[ -f "$path" ]] && file "$path" | grep -q 'PNG image'; then
     echo "OK   $file"

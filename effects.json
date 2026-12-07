@@ -1,5 +1,6 @@
 {
  "units": "px, y up, angles in degrees clockwise, time in seconds",
+ "background": {"file": "bg-tiles.png", "note": "the floor the effects are shown on (a backdrop, not a VFX sprite: kept as is)"},
  "textures": {
   "slash": {"file": "slash.png", "size": 200},
   "fireball": {"file": "fireball.png", "size": 170},
@@ -55,7 +56,20 @@
   "soul-burst-5": {"grid": "soul-burst-grid.png", "cell": 4, "size": 300},
   "soul-burst-6": {"grid": "soul-burst-grid.png", "cell": 5, "size": 300},
   "soul-burst-7": {"grid": "soul-burst-grid.png", "cell": 6, "size": 300},
-  "soul-burst-8": {"grid": "soul-burst-grid.png", "cell": 7, "size": 300}
+  "soul-burst-8": {"grid": "soul-burst-grid.png", "cell": 7, "size": 300},
+  "jade-dragon": {"file": "jade-dragon.png", "size": 700},
+  "void-rift": {"file": "void-rift.png", "size": 340},
+  "dragon-sigil": {"file": "dragon-sigil.png", "size": 400},
+  "jade-slash": {"file": "jade-slash.png", "size": 300},
+  "jade-shard": {"file": "jade-shard.png", "size": 40},
+  "rift-burst-1": {"grid": "rift-burst-grid.png", "cell": 0, "size": 300},
+  "rift-burst-2": {"grid": "rift-burst-grid.png", "cell": 1, "size": 300},
+  "rift-burst-3": {"grid": "rift-burst-grid.png", "cell": 2, "size": 300},
+  "rift-burst-4": {"grid": "rift-burst-grid.png", "cell": 3, "size": 300},
+  "rift-burst-5": {"grid": "rift-burst-grid.png", "cell": 4, "size": 300},
+  "rift-burst-6": {"grid": "rift-burst-grid.png", "cell": 5, "size": 300},
+  "rift-burst-7": {"grid": "rift-burst-grid.png", "cell": 6, "size": 300},
+  "rift-burst-8": {"grid": "rift-burst-grid.png", "cell": 7, "size": 300}
  },
  "effects": {
   "sword_energy": {
@@ -406,6 +420,51 @@
     {"particles": "soul-wisp", "blend": "add", "x": 170, "y": 30, "z": 8, "delay": 1.66, "emitter": {"count": 22, "emit": 0.1, "life": 0.9, "life_var": 0.25, "angle": 90, "angle_var": 70, "speed": 220, "speed_var": 80, "gravity": [0, 60], "size": [34, 14], "size_var": 8, "area": [30, 10], "color": ["#ffd0e6", 1, "#9a48ff", 0]}},
     {"particles": "smoke", "blend": "normal", "x": 170, "y": 6, "z": 2, "delay": 1.64, "emitter": {"count": 14, "emit": 0.08, "life": 1, "life_var": 0.3, "angle": 0, "angle_var": 180, "speed": 170, "speed_var": 60, "size": [70, 140], "size_var": 20, "spin_var": 90, "area": [30, 8], "color": ["#5a2a4a", 0.6, "#2a1426", 0]}},
     {"particles": "soul-wisp", "blend": "add", "x": -126, "y": 210, "z": 5, "delay": 2.1, "emitter": {"count": 26, "emit": 0.5, "life": 0.9, "life_var": 0.25, "angle": 90, "angle_var": 20, "speed": 140, "speed_var": 50, "size": [52, 14], "size_var": 12, "area": [120, 170], "color": ["#ffd0e6", 1, "#9a48ff", 0]}}
+   ]
+  },
+  "dragon_rift": {
+   "about": "A spear thrust births a jade spirit dragon: a gold seal lights, energy spirals into the tip, the dragon shoots out and bites a hairline crack; a 0.07 s hit-stop, then the crack tears open in violet, an 8-frame burst, floor shockwaves, the seal shatters, and the dragon breaks into crystal shards.",
+   "duration": 1.9,
+   "camera": {"zoom": 1, "center": [0, -20]},
+   "origin": [0, 90],
+   "shake": [{"at": 0.35, "duration": 0.2, "times": 4, "x": 4, "y": 2}, {"at": 0.55, "duration": 0.55, "times": 6, "x": 14, "y": 16}],
+   "layers": [
+    {"image": "glow", "blend": "normal", "y": 110, "z": 0, "keys": [{"t": 0, "s": 18, "a": 0, "tint": "#03080f"}, {"t": 0.25, "s": 21, "a": 0.45}, {"t": 1.4, "s": 21, "a": 0.4}, {"t": 1.9, "s": 22, "a": 0}]},
+    {"image": "dragon-sigil", "blend": "add", "x": -10, "y": 0, "z": 1, "fixed": {"sx": 1.6, "sy": 0.62}, "keys": [{"t": 0, "s": 0.55, "r": 0, "a": 0, "tint": "#ffffff"}, {"t": 0.3, "s": 1, "r": 20, "a": 1, "ease": "out"}, {"t": 0.55, "s": 1, "r": 30, "a": 1}, {"t": 0.62, "a": 1}, {"t": 0.68, "s": 1.12, "a": 0.9, "tint": "#fff2c0", "ease": "out"}, {"t": 1.17, "s": 1.2, "r": 40, "a": 0}]},
+    {"image": "dragon-sigil", "blend": "add", "x": -10, "y": 0, "z": 1, "fixed": {"sx": 1.6, "sy": 0.62}, "keys": [{"t": 0, "s": 0.55, "r": 0, "a": 0, "tint": "#ff9a20"}, {"t": 0.3, "s": 1.08, "r": -15, "a": 0.55, "ease": "out"}, {"t": 0.55, "s": 1.08, "r": -22.5, "a": 0.55}, {"t": 0.62, "a": 0.55}, {"t": 0.68, "s": 1.21, "a": 0.495, "tint": "#fff2c0", "ease": "out"}, {"t": 1.17, "s": 1.296, "r": -30, "a": 0}]},
+    {"particles": "dot", "blend": "add", "x": -330, "y": 50, "z": 6, "delay": 0.05, "emitter": {"count": 30, "emit": 0.3, "life": 0.26, "life_var": 0.06, "angle": 90, "angle_var": 180, "speed": 0, "radial": -900, "tangential": 700, "size": [11, 3], "size_var": 3, "area": [90, 70], "color": ["#7affd8", 1, "#ffffff", 0]}},
+    {"image": "jade-slash", "blend": "add", "x": -330, "y": 50, "z": 6, "delay": 0.05, "keys": [{"t": 0, "s": 0.2, "r": 0, "a": 0}, {"t": 0.1, "s": 0.5, "r": 220, "a": 0.9}, {"t": 0.26, "s": 0.25, "r": 560, "a": 1, "ease": "in"}, {"t": 0.3, "s": 0.1, "r": 640, "a": 0}]},
+    {"image": "glow", "blend": "add", "x": -330, "y": 50, "z": 7, "delay": 0.05, "keys": [{"t": 0, "s": 0.2, "a": 0, "tint": "#7affd8"}, {"t": 0.28, "s": 1.3, "a": 1, "ease": "in"}, {"t": 0.34, "s": 2.6, "a": 0, "tint": "#ffffff"}]},
+    {"image": "jade-slash", "blend": "add", "z": 6, "delay": 0.35, "keys": [{"t": 0, "x": -320, "y": 80, "sx": 0.35, "sy": 0.7, "r": -16, "a": 0}, {"t": 0.04, "sx": 0.6, "a": 1, "ease": "out"}, {"t": 0.2, "x": -240, "y": 100, "sx": 0.75, "sy": 0.95, "r": -8, "a": 0}]},
+    {"image": "jade-dragon", "blend": "add", "z": 5, "pivot": [0.03, 0.2], "delay": 0.35, "keys": [{"t": 0, "x": -330, "y": 50, "sx": 0.08, "sy": 0.55, "r": -2, "a": 0, "tint": "#ffffff"}, {"t": 0.04, "a": 1}, {"t": 0.2, "sx": 1, "sy": 1, "r": -6, "tint": "#e0fff6", "ease": "out"}, {"t": 0.27, "sx": 1, "sy": 1}, {"t": 0.35, "sx": 1.02, "sy": 1.04, "r": -6.5, "a": 0.95}, {"t": 0.82, "sx": 1.06, "sy": 1.12, "r": -7, "a": 0, "tint": "#20e0c0"}]},
+    {"image": "jade-dragon", "blend": "add", "z": 4, "pivot": [0.03, 0.2], "delay": 0.4, "keys": [{"t": 0, "x": -330, "y": 50, "sx": 0.08, "sy": 0.594, "r": -2, "a": 0, "tint": "#20e0c0"}, {"t": 0.04, "a": 0.35, "tint": "#20e0c0"}, {"t": 0.2, "sx": 1, "sy": 1.08, "r": -6, "tint": "#20e0c0", "ease": "out"}, {"t": 0.27, "sx": 1, "sy": 1.08, "tint": "#20e0c0"}, {"t": 0.35, "sx": 1.02, "sy": 1.123, "r": -6.5, "a": 0.332, "tint": "#20e0c0"}, {"t": 0.82, "sx": 1.06, "sy": 1.21, "r": -7, "a": 0, "tint": "#20e0c0"}]},
+    {"image": "glow", "blend": "add", "y": 40, "z": 1, "delay": 0.35, "keys": [{"t": 0, "x": -270, "sx": 1.5, "sy": 1, "a": 0, "tint": "#20e0c0"}, {"t": 0.2, "x": -23, "sx": 6.5, "sy": 1.5, "a": 0.42, "ease": "out"}, {"t": 0.42, "a": 0.42}, {"t": 0.87, "sx": 7, "a": 0, "tint": "#0a6a60"}]},
+    {"image": "glow", "blend": "add", "y": 8, "z": 2, "delay": 0.35, "keys": [{"t": 0, "x": -310, "sx": 1, "sy": 0.3, "a": 0, "tint": "#7affd8"}, {"t": 0.05, "sx": 2.4, "a": 0.8}, {"t": 0.2, "x": 298, "sx": 3.6, "sy": 0.35, "a": 0.6, "tint": "#20e0c0"}, {"t": 0.35, "x": 318, "sx": 4, "a": 0}]},
+    {"particles": "dot", "blend": "add", "x": -330, "y": 70, "z": 6, "delay": 0.35, "emitter": {"count": 26, "emit": 0.2, "life": 0.35, "life_var": 0.1, "angle": 0, "angle_var": 25, "speed": 1450, "speed_var": 250, "size": [9, 2], "size_var": 3, "area": [10, 40], "color": ["#ffffff", 1, "#7affd8", 0]}},
+    {"image": "glow", "blend": "normal", "x": 318, "y": 198, "z": 3, "keys": [{"t": 0, "sx": 0.05, "sy": 0.3, "a": 0, "tint": "#12061e"}, {"t": 0.43, "sx": 0.08, "sy": 0.5, "a": 0.46}, {"t": 0.55, "sx": 0.14, "sy": 0.75, "a": 0.92}, {"t": 0.62, "sx": 0.14, "sy": 0.75}, {"t": 0.69, "sx": 3.2, "sy": 4.2, "a": 0.92, "ease": "out"}, {"t": 1.07, "sx": 3, "sy": 4}, {"t": 1.47, "sx": 0.05, "sy": 0.6, "a": 0, "ease": "in"}]},
+    {"image": "void-rift", "blend": "add", "x": 318, "y": 198, "z": 4, "keys": [{"t": 0, "sx": 0.05, "sy": 0.3, "a": 0, "tint": "#ffffff"}, {"t": 0.43, "sx": 0.08, "sy": 0.5, "a": 0.5}, {"t": 0.55, "sx": 0.14, "sy": 0.75, "a": 1}, {"t": 0.62, "sx": 0.14, "sy": 0.75}, {"t": 0.69, "sx": 2.1, "sy": 1.1, "a": 1, "ease": "out"}, {"t": 1.07, "sx": 1.9, "sy": 1.06}, {"t": 1.47, "sx": 0.05, "sy": 0.6, "a": 0, "ease": "in"}]},
+    {"image": "void-rift", "blend": "add", "x": 318, "y": 198, "z": 4, "keys": [{"t": 0, "sx": 0.05, "sy": 0.3, "a": 0, "tint": "#a050ff"}, {"t": 0.43, "sx": 0.08, "sy": 0.5, "a": 0.3}, {"t": 0.55, "sx": 0.14, "sy": 0.75, "a": 0.6}, {"t": 0.62, "sx": 0.14, "sy": 0.75}, {"t": 0.69, "sx": 2.562, "sy": 1.342, "a": 0.6, "ease": "out"}, {"t": 1.07, "sx": 2.318, "sy": 1.293}, {"t": 1.47, "sx": 0.05, "sy": 0.6, "a": 0, "ease": "in"}]},
+    {"image": "void-rift", "blend": "add", "x": 304, "y": 208, "z": 4, "delay": 0.62, "keys": [{"t": 0, "sx": 0.3, "sy": 0.3, "r": -34, "a": 0, "tint": "#d0a0ff"}, {"t": 0.06, "sx": 1.12, "sy": 0.7, "a": 0.9, "ease": "out"}, {"t": 0.4, "sx": 0.98, "sy": 0.721, "a": 0.6, "tint": "#a050ff"}, {"t": 0.75, "sx": 0.2, "sy": 0.42, "a": 0, "ease": "in"}]},
+    {"image": "void-rift", "blend": "add", "x": 334, "y": 208, "z": 4, "delay": 0.62, "keys": [{"t": 0, "sx": 0.3, "sy": 0.3, "r": 30, "a": 0, "tint": "#d0a0ff"}, {"t": 0.06, "sx": 0.96, "sy": 0.6, "a": 0.9, "ease": "out"}, {"t": 0.4, "sx": 0.84, "sy": 0.618, "a": 0.6, "tint": "#a050ff"}, {"t": 0.75, "sx": 0.2, "sy": 0.36, "a": 0, "ease": "in"}]},
+    {"particles": "dot", "blend": "add", "x": 318, "y": 198, "z": 4, "delay": 0.82, "emitter": {"count": 16, "emit": 0.6, "life": 0.5, "life_var": 0.1, "angle": 0, "angle_var": 180, "speed": 0, "radial": -260, "size": [8, 2], "size_var": 2, "area": [120, 160], "color": ["#d0a0ff", 1, "#a050ff", 0]}},
+    {"image": "ring", "blend": "add", "x": -330, "y": 50, "z": 6, "delay": 0.05, "keys": [{"t": 0, "s": 0.7, "a": 0, "tint": "#7affd8"}, {"t": 0.06, "a": 0.7}, {"t": 0.3, "s": 0.05, "a": 0.9, "tint": "#ffffff", "ease": "in"}]},
+    {"image": "glow", "blend": "add", "x": 284, "y": 229, "z": 9, "delay": 0.62, "keys": [{"t": 0, "s": 1, "a": 0, "tint": "#ffffff"}, {"t": 0.03, "s": 4.6, "a": 0.9, "ease": "out"}, {"t": 0.3, "s": 6, "a": 0, "tint": "#20e0c0"}]},
+    {"image": "rift-burst-1", "blend": "add", "x": 294, "y": 229, "z": 9, "delay": 0.62, "keys": [{"t": 0, "s": 1.5, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.07, "a": 1}, {"t": 0.09, "a": 0}]},
+    {"image": "rift-burst-2", "blend": "add", "x": 294, "y": 229, "z": 9, "delay": 0.69, "keys": [{"t": 0, "s": 1.5, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.07, "a": 1}, {"t": 0.09, "a": 0}]},
+    {"image": "rift-burst-3", "blend": "add", "x": 294, "y": 229, "z": 9, "delay": 0.76, "keys": [{"t": 0, "s": 1.5, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.07, "a": 1}, {"t": 0.09, "a": 0}]},
+    {"image": "rift-burst-4", "blend": "add", "x": 294, "y": 229, "z": 9, "delay": 0.83, "keys": [{"t": 0, "s": 1.5, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.07, "a": 1}, {"t": 0.09, "a": 0}]},
+    {"image": "rift-burst-5", "blend": "add", "x": 294, "y": 229, "z": 9, "delay": 0.9, "keys": [{"t": 0, "s": 1.5, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.07, "a": 1}, {"t": 0.09, "a": 0}]},
+    {"image": "rift-burst-6", "blend": "add", "x": 294, "y": 229, "z": 9, "delay": 0.97, "keys": [{"t": 0, "s": 1.5, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.07, "a": 1}, {"t": 0.09, "a": 0}]},
+    {"image": "rift-burst-7", "blend": "add", "x": 294, "y": 229, "z": 9, "delay": 1.04, "keys": [{"t": 0, "s": 1.5, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.07, "a": 1}, {"t": 0.09, "a": 0}]},
+    {"image": "rift-burst-8", "blend": "add", "x": 294, "y": 229, "z": 9, "delay": 1.11, "keys": [{"t": 0, "s": 1.5, "a": 0}, {"t": 0.015, "a": 1}, {"t": 0.07, "a": 1}, {"t": 0.09, "a": 0}]},
+    {"image": "ring", "blend": "add", "x": 288, "y": 10, "z": 2, "delay": 0.62, "fixed": {"sy": 0.42}, "keys": [{"t": 0, "s": 0.2, "a": 1, "tint": "#7affd8"}, {"t": 0.5, "s": 2.6, "a": 0, "tint": "#0a6a60", "ease": "out"}]},
+    {"image": "ring", "blend": "add", "x": 288, "y": 10, "z": 2, "delay": 0.69, "fixed": {"sy": 0.42}, "keys": [{"t": 0, "s": 0.2, "a": 0.8, "tint": "#ffd060"}, {"t": 0.5, "s": 2, "a": 0, "tint": "#0a6a60", "ease": "out"}]},
+    {"image": "dragon-sigil", "blend": "add", "x": -10, "y": 0, "z": 1, "delay": 0.62, "fixed": {"sx": 1.6, "sy": 0.62}, "keys": [{"t": 0, "s": 1, "a": 0, "tint": "#fff2c0"}, {"t": 0.03, "s": 1.03, "a": 1}, {"t": 0.35, "s": 1.4, "a": 0, "tint": "#ff9a20", "ease": "out"}]},
+    {"image": "holy-cracks", "blend": "add", "x": 288, "y": 8, "z": 1, "delay": 0.62, "fixed": {"sy": 0.45}, "keys": [{"t": 0, "s": 0.3, "a": 0, "tint": "#ffffff"}, {"t": 0.07, "s": 0.9, "a": 1, "ease": "out"}, {"t": 0.6, "s": 0.95, "a": 0.85}, {"t": 1.1, "s": 0.97, "a": 0, "tint": "#ff9a20"}]},
+    {"particles": "shard", "blend": "add", "x": -10, "y": 6, "z": 8, "delay": 0.62, "emitter": {"count": 60, "emit": 0.08, "life": 0.6, "life_var": 0.15, "angle": 90, "angle_var": 180, "speed": 260, "speed_var": 120, "gravity": [0, -500], "size": [20, 4], "size_var": 6, "spin_var": 180, "area": [300, 70], "color": ["#ffd060", 1, "#ff9a20", 0]}},
+    {"particles": "jade-shard", "blend": "add", "x": 284, "y": 229, "z": 9, "delay": 0.62, "emitter": {"count": 40, "emit": 0.08, "life": 0.7, "life_var": 0.2, "angle": 0, "angle_var": 180, "speed": 520, "speed_var": 200, "gravity": [0, -420], "size": [34, 10], "size_var": 8, "spin_var": 220, "area": [20, 40], "color": ["#ffffff", 1, "#20e0c0", 0]}},
+    {"particles": "dot", "blend": "add", "x": 318, "y": 198, "z": 9, "delay": 0.62, "emitter": {"count": 30, "emit": 0.1, "life": 0.5, "life_var": 0.15, "angle": 0, "angle_var": 180, "speed": 300, "speed_var": 120, "size": [9, 2], "size_var": 3, "area": [20, 60], "color": ["#ffffff", 1, "#a050ff", 0]}},
+    {"particles": "jade-shard", "blend": "add", "x": -23, "y": 139.5, "z": 6, "delay": 0.72, "emitter": {"count": 46, "emit": 0.35, "life": 0.6, "life_var": 0.2, "angle": 90, "angle_var": 70, "speed": 70, "speed_var": 40, "gravity": [0, -60], "size": [26, 6], "size_var": 8, "spin_var": 200, "area": [280, 70], "color": ["#7affd8", 1, "#20e0c0", 0]}}
    ]
   }
  }
