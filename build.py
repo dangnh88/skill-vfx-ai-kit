@@ -7,6 +7,7 @@ What it does, per texture in effects.json:
   file     black-background PNG -> trimmed, resized so the longest side is `size`, converted to color + alpha
            (alpha = brightest channel, color = color / alpha). Looks identical to additive on black, keeps its
            color on bright ground instead of burning out to white.
+  alpha    "source" on a file texture preserves the original PNG opacity, including dark opaque colors.
   grid     cuts one cell of a 4x2 sheet and moves the cell's brightness centroid to the frame center, so flipbook
            frames don't jitter. `vertical: true` (lightning) only centers horizontally and keeps both ends.
   draw     simple shapes drawn by code: ring, glow, dot, shard, smoke (white, tinted by keys at runtime).
@@ -50,6 +51,22 @@ def to_color_alpha(img, size, threshold=10):
             a = max(r, g, b)
             dst[x, y] = (0, 0, 0, 0) if a == 0 else (min(255, r * 255 // a), min(255, g * 255 // a), min(255, b * 255 // a), a)
     return out
+
+
+def source_alpha(img, size):
+    """Keep painted opacity and use the same trim margin as black-background art."""
+    img = img.convert('RGBA')
+    if img.getchannel('A').getextrema()[0] == 255:
+        raise SystemExit('source alpha requires a PNG with transparency')
+    box = img.getchannel('A').point(lambda v: 255 if v > 10 else 0).getbbox()
+    if not box:
+        raise SystemExit('image is fully transparent')
+    img = img.crop(box)
+    pad = int(max(img.size) * 0.03)
+    framed = Image.new('RGBA', (img.width + 2 * pad, img.height + 2 * pad))
+    framed.paste(img, (pad, pad))
+    scale = size / max(framed.size)
+    return framed.resize(tuple(max(1, round(d * scale)) for d in framed.size), Image.LANCZOS)
 
 
 def grid_cell(sheet, index, cols=4, rows=2, vertical=False):
@@ -188,11 +205,25 @@ def main(images):
         save_background(Image.open(images / spec['background']['file']), OUT / 'background.jpg')
     measured, sheets = {}, {}
     for name, t in spec['textures'].items():
-        if 'draw' in t:
+        if 'astralPart' in t:
+            from astral_orrery.textures import extract
+            tex = extract(Image.open(images / t['file']), t['astralPart'], t['size'])
+        elif 'lotusPart' in t:
+            from crimson_lotus_eruption.textures import paint
+            tex = paint(Image.open(images / t['file']), t['lotusPart'], t['size'])
+        elif t.get('draw') == 'slate':
+            from heavenly_sword_fan.formation import slate
+            tex = slate(t['size'])
+        elif 'draw' in t:
             tex = SHAPES[t['draw']](t['size'])
         elif 'grid' in t:
             sheet = sheets.setdefault(t['grid'], Image.open(images / t['grid']))
             tex = to_color_alpha(grid_cell(sheet, t['cell'], vertical=t.get('vertical', False)), t['size'])
+        elif t.get('alpha') == 'source':
+            tex = source_alpha(Image.open(images / t['file']), t['size'])
+            if t.get('outline') == 'gold':
+                from celestial_seal.animation import gold_outline
+                tex = gold_outline(tex)
         else:
             tex = to_color_alpha(Image.open(images / t['file']), t['size'])
         if t.get('measure') == 'head':
@@ -200,6 +231,18 @@ def main(images):
         tex.save(OUT / 'textures' / f'{name}.png', optimize=True)
         print(f'{name:18s} {tex.width}x{tex.height}')
     for fx in spec['effects'].values():
+        if 'fireLotus' in fx:
+            from crimson_lotus_eruption.animation import lotus_layers
+            fx['layers'].extend(lotus_layers(fx.pop('fireLotus')))
+        if 'mountainSeal' in fx:
+            from celestial_seal.animation import seal_layers
+            fx['layers'].extend(seal_layers(fx.pop('mountainSeal')))
+        if 'swordFan' in fx:
+            from heavenly_sword_fan.formation import fan_layers
+            fx['layers'].extend(fan_layers(fx.pop('swordFan')))
+        if 'swordFormation' in fx:
+            from ten_thousand_swords_return.formation import formation_layers
+            fx['layers'].extend(formation_layers(fx.pop('swordFormation')))
         for layer in fx['layers']:
             m = measured.get(layer.get('image'))
             if m and layer.get('aim_from_tail'):

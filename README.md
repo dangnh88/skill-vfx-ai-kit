@@ -2,9 +2,8 @@
 
 ![Don't ask AI to animate: 9 skill effects, 30 AI image calls, 0 artists](media/cover.png)
 
-Nine game skill effects built from **28 AI-generated still images** (plus one AI-painted stone floor), a few shapes drawn
-by code, and one JSON file.
-No artist, no After Effects, no Spine: every effect is plain sprites moved by keyframes, plus particles and screen shake.
+Sixteen game skill effects built from **55 AI-generated still images**, two painted floors and code.
+The browser player combines keyframed sprites, particles, camera shake and projected geometry.
 
 | | | |
 |:---:|:---:|:---:|
@@ -13,7 +12,69 @@ No artist, no After Effects, no Spine: every effect is plain sprites moved by ke
 | ![Thunder Judgment](media/thunder-judgment.gif) | ![Meteor Storm](media/meteor-storm.gif) | ![Ice Chain](media/ice-chain.gif) |
 | **Thunder Judgment**<br>33 layers, 2 strikes, screen shake | **Meteor Storm**<br>54 layers from 3 AI images | **Ice Chain**<br>7 clusters from 1 ice-spike sprite |
 
-<sub>GIFs are 15 fps captures of `player.html` from this repo, on the stone arena floor. [`kit-run.mp4`](kit-run.mp4) is the full-quality capture: all 9 effects back to back, 30 fps, no re-timing.</sub>
+<sub>The original [showreel](kit-run.mp4) covers effects 1–9 at 30 fps. Effects 10–16 have individual 60 fps clips below.</sub>
+
+### Astral Orrery (effect 16)
+
+![Three brass rings lock above a constellation chart and release a silver star](media/astral-orrery-x.gif)
+
+A floating grimoire opens as stars trace the floor. The rings lock with a metallic chime, hold for 150 ms and release a shaft of starlight. The impact unfolds into an eight-point compass rose.
+
+[Watch the three-second cast](media/astral-orrery.mp4) · [Share the version that opens on impact](media/astral-orrery-x.mp4) · [Art, timing and playback](astral_orrery/README.md)
+
+### Crimson Lotus Eruption (effect 15)
+
+![A crimson bud opens in three waves, then burns from the tips down to a glowing lotus imprint](media/crimson-lotus-eruption.gif)
+
+A fire lotus pulls sparks into a closed bud. Fifteen petals unfold in three tiers, nine frames apart. At 1.95 s the low front petals sweep across the stone beneath a white-gold heart. Turn on sound in the player to hear each release.
+
+[Watch at 60 fps](media/crimson-lotus-eruption.mp4) · [Watch at half speed](media/crimson-lotus-eruption-slow.mp4) · [Play offline and inspect the timing](crimson_lotus_eruption/README.md)
+
+### Celestial Seal (effect 14)
+
+![A mountain of black jade descends onto a square gold seal and lifts two rings of stone](media/celestial-seal.gif)
+
+A gold inscription spreads across the floor. The jade stamp lands at 1.60 s. Two rings of stone rise 0.15 s apart, then the mountain breaks into glowing fragments. Select **Sound off** in the player to hear the bell, impact and cracking stone.
+
+[Watch with sound at 60 fps](media/celestial-seal.mp4) · [Watch at half speed](media/celestial-seal-slow.mp4) · [Play offline and inspect the timing](celestial_seal/README.md)
+
+### Heavenly Sword Fan (effect 13)
+
+![A fan of silver spirits turns in place and converges in a gold flash that lifts fragments of stone](media/heavenly-sword-fan.gif)
+
+A hundred spirits open into a fan. Each rank turns in place, holds for a tenth of a second and flies straight to the same point. The central impact sends slate fragments into the air and two ripples across the floor.
+
+[Watch at 60 fps](media/heavenly-sword-fan.mp4) · [Watch at half speed](media/heavenly-sword-fan-slow.mp4) · [Play offline and verify the paths](heavenly_sword_fan/README.md)
+
+### Ten Thousand Swords Return (effect 12)
+
+![Three ranks of silver swords turn together, pause and sweep into a gold flash on the stone](media/ten-thousand-swords-return.gif)
+
+Three rings hold 102 spirit swords around a single lead sword. The ranks turn in a ripple and pause
+before the caster sends them forward. Each trail follows its own curved path. Two thin shockwaves
+cross the floor as the last swords converge on the glowing cracks.
+
+[Watch at 60 fps](media/ten-thousand-swords-return.mp4) · [Watch at half speed](media/ten-thousand-swords-return-slow.mp4) · [Play offline and edit the formation](ten_thousand_swords_return/README.md)
+
+### Tidebreaker Leviathan (effect 11)
+
+![A water whale dives through a rotating gate, throws up a crown of spray and dissolves into surf](media/tidebreaker-leviathan.gif)
+
+A whirlpool marks the landing spot. The whale passes between the two halves of a spinning gate and hits
+the stone at 0.93 s. The crown rises around the whale before its body dissolves into foam. The surf recedes by 2.20 s.
+Seven painted sprites and three procedural textures make up the 35 layers. Add `&caster=0` to hide the mage.
+
+[Watch the 60 fps clip](media/tidebreaker-leviathan.mp4) · [Play offline and inspect the frames](tidebreaker_leviathan/README.md)
+
+### Lunar Judgment (effect 10)
+
+![A violet eclipse opens, splits along a silver crescent and sheds eight rune arcs](media/lunar-judgment.gif)
+
+A single crescent crosses the moon. The main sprites hold from 0.40 to 0.45 s while the camera and particles keep moving.
+Eight arcs then leave the orbit independently. The last traces fade by 1.20 s.
+The effect uses seven painted sprites, an opaque disk mask and four procedural textures across 37 layers.
+
+[Watch the 60 fps clip](media/lunar-judgment.mp4) · [Run the effect and inspect the captures](lunar_judgment/README.md)
 
 ### New: Heaven's Blades (effect 7)
 
@@ -48,7 +109,7 @@ out of the spear tip: its pivot is the tail, so scaling x from 0.08 to 1 stretch
 two keys with the same values 0.07 s apart on the dragon, the seal and the crack, while the screen shake already starts. The ground
 cracks are Heaven's Blades' golden cracks again.
 
-All nine effects now play on an **AI-painted stone arena floor** (one more Codex call, `bg-tiles.png`) instead of grass:
+The original nine effects introduced an **AI-painted stone arena floor** (one more Codex call, `bg-tiles.png`):
 dark ground makes additive light read the way it does in a real game.
 
 ![Effect 9 ingredients: 6 Codex calls + 1 for the floor, all usable on the first try](media/ingredients-round5.png)
@@ -87,14 +148,15 @@ Everything here runs locally with no build system:
 
 | File | What it is |
 |---|---|
-| `prompts.txt` | The exact prompts: one shared prefix + one subject per image (28 effect images), plus the floor prompt |
+| `prompts.txt` | Prompts for the first 28 effect images and the floor. Additional prompts live under [Lunar Judgment](lunar_judgment/prompts.txt), [Tidebreaker Leviathan](tidebreaker_leviathan/prompts.txt), [Ten Thousand Swords Return](ten_thousand_swords_return/prompts.txt), [Heavenly Sword Fan](heavenly_sword_fan/prompts.txt), [Celestial Seal](celestial_seal/prompts.txt), [Crimson Lotus Eruption](crimson_lotus_eruption/prompts.txt) and [Astral Orrery](astral_orrery/prompts.txt) |
 | `gen_images.sh` | Sends each prompt to the Codex CLI and saves the PNGs in `images/` |
-| `images/` | 29 images: 13 from my verification run of the first 6 effects (Codex CLI 0.169.0; the slash was redrawn once) + 4 for Heaven's Blades + 5 for War Soul + 6 for Dragon Rift + the stone floor `bg-tiles.png`. Delete any of them to redraw it |
-| `effects.json` | All 9 effects: layers, keyframes, particle emitters, screen shake; plus the floor image |
+| `images/` | 55 painted effect images, two stone floors and one generated disk mask |
+| `effects.json` | Layers, keyframes, particle emitters, camera shake and stage settings for all 16 effects |
+| `preview.cjs` | Bundles standalone players and exports frames for Tidebreaker Leviathan, Ten Thousand Swords Return, Heavenly Sword Fan, Celestial Seal, Crimson Lotus Eruption and Astral Orrery |
 | `build.py` | Turns raw images into textures (trim, resize, black → color + alpha, cut grids, measure the meteor) and crops the floor |
 | `player.html` | A small canvas player for the built effects, no dependencies |
 | `media/` | The pictures and GIFs in this README (not needed to run anything) |
-| `kit-run.mp4` | What you should see: all 9 effects back to back (21.5 s), played by `player.html` on the stone floor |
+| `kit-run.mp4` | Original reel with the first 9 effects back to back (21.5 s), played by `player.html` on the stone floor |
 
 ## Run it
 
@@ -112,12 +174,14 @@ Player options: `?fx=meteor_storm` picks an effect, `?t=1.2` freezes at 1.2 s, `
 ## Draw your own images
 
 ```bash
-rm images/*.png                       # or delete only the ones you want redrawn
-./gen_images.sh images 4              # 4 Codex calls at a time; existing files are skipped
+# Move aside only the images you want to redraw. Keep the originals for comparison.
+./gen_images.sh images 4              # skips existing artwork across all seven prompt lists
+python3 lunar_judgment/make_mask.py .     # recreate the geometric disk if missing
 python3 build.py
 ```
 
-`gen_images.sh` sends Codex, for each line of `prompts.txt`:
+`gen_images.sh` sends each subject to Codex using this format.
+Set `LUNAR_REFERENCE`, `TIDEBREAKER_REFERENCE`, `CELESTIAL_REFERENCE`, `FAN_REFERENCE`, `SEAL_REFERENCE` or `LOTUS_REFERENCE` to an image path to attach the corresponding concept.
 
 ```
 <PREFIX> <subject> Save the image as <full path>. Do not write any code files, just generate and save the image.
@@ -126,14 +190,14 @@ python3 build.py
 It runs `codex exec --sandbox workspace-write --skip-git-repo-check -` inside the output folder and checks that a PNG came
 back. Each run gives different art, so **look at every image before you build**:
 
-- the background must be pure black, with no floor and no shadow;
+- use pure black behind light effects and omit the floor and shadows. Preserve PNG transparency for `tidebreaker-whale.png`, `tidebreaker-mage.png`, `heavenly-sword.png`, the three `celestial-*` sprites, the five `seal-*` sprites and `lotus-caster.png` so their dark areas stay opaque.
 - in `explosion-grid.png`, `lightning-grid.png` and `light-burst-grid.png`, the 8 cells must be laid out 4 × 2, frames in order;
 - `holy-sword.png` must point straight down with the tip at the bottom: the tip is the pivot every sword lands on;
 - `war-soul.png` must be the upper body seen from the front, raising its weapon, dissolving into flames at the bottom edge: the bottom center is the pivot. The eye-glint and blade-glow layers of `war_soul` are placed for this drawing: move them if you redraw it;
 - `jade-dragon.png` must fly to the right with the head at the right end and the tail at the lower left: the tail is the
   pivot the dragon grows from. The impact flash, burst and shards of `dragon_rift` sit where the jaws are in this drawing:
   move them if you redraw it;
-- `bg-tiles.png` is the only image that is not on black: it is used as is, cover-cropped to 1000 × 580;
+- the builder crops the painted floor in `bg-tiles.png` to 1000 × 580.
 - `slash.png` must bulge to the right like `)` (the slash flies right, convex edge first). My first rerun came back
   mirrored; the prompt here is the fixed one;
 - `meteor.png` must fall from the upper left to the lower right (`build.py` measures the rock and the tail direction
@@ -146,14 +210,25 @@ Any other image model works too: save the files under the same names in `images/
 ## How the pieces fit
 
 - **Textures** (`effects.json` → `textures`):
-  - `file` is one image;
+  - `file` is one image. Set `"alpha": "source"` to keep its PNG opacity. By default the brightest channel determines opacity.
   - `grid` + `cell` is one frame of a 4 × 2 sheet, re-centered on its brightness centroid (AI grid cells are never
     pixel-exact);
   - `draw` is a shape drawn by `build.py` (ring, glow, dot, shard, smoke).
 - **Sprite layer:** one texture moved by keyframes (`t`, `x`, `y`, `s`/`sx`/`sy`, `r`, `a`, `tint`, `ease`).
   - A key without a field keeps the previous value; the layer disappears after its last key.
+  - Animate `wash` from 0 to 1 to dissolve the sprite into streaks of foam. Set `breakup` to `descending` for a gold dissolve from the top down.
+  - Set `clipSide` to `left` or `right` to show half of a rotating sprite. Place another layer between the halves for depth.
+  - Mark optional character layers with `"role": "caster"`. Hide them with `?caster=0` or `{caster:false}` in `window.renderAt`.
+  - A `trail` follows recent position keys. Set its start time, duration in `seconds`, width and color. The player reconstructs the path when seeking.
+  - A `paths` layer draws local polylines with a glowing stroke. Animate `trace` from 0 to 1 to reveal the segments in order.
+  - An `ellipse` layer takes two radii in pixels and uses sprite keys for position, scale, rotation, opacity and tint. It keeps the outline thin even at shallow angles.
+  - Set `arc` to a pair of angles in radians to draw part of an ellipse. A `ray` draws a fading line from the layer origin to a local endpoint.
   - `delay` staggers copies of the same sprite; `fixed` is a constant scale/rotation (e.g. `sy: 0.5` lays a magic
     circle flat on the ground).
+- The builder expands `swordFormation` into [curved paths](ten_thousand_swords_return/formation.py) and `swordFan` into [straight paths](heavenly_sword_fan/formation.py).
+- The builder expands `mountainSeal` into the [stamp, inscription and two rock rings](celestial_seal/animation.py). The gold outline uses the same source and pivot as the opaque jade.
+- The builder expands `fireLotus` into [hinged petals and three pressure waves](crimson_lotus_eruption/animation.py). The `petal` breakup curls the burning edge toward the root as `wash` increases.
+- An optional `sound` path enables audio during playback. The player starts muted. The standalone preview embeds the WAV.
 - **Particle layer:** an emitter (`count`, `emit`, `life`, `angle`, `speed`, `gravity`, `radial`, `size`, `spin`,
   `color`…) with a fixed random seed, so every play looks the same.
 - **Shake:** `{at, duration, times, x, y}` = a decaying sine applied to the whole scene, background included.
@@ -162,9 +237,15 @@ Any other image model works too: save the files under the same names in `images/
   every effect (it shakes with the scene).
 - **Units:** pixels, y up, angles in degrees clockwise, time in seconds.
 
+## Contributing
+
+Use English for effect names, file and folder names, code identifiers, comments, prompts, player text,
+documentation and commit messages. Choose a short English name and use it consistently across the kit.
+For example, **Lunar Judgment** uses the effect ID `lunar_judgment` and the preview filename
+`lunar-judgment.mp4`.
+
 ## License
 
 [MIT](LICENSE): use, change and ship it, in commercial games too. Keep the copyright notice.
 
-The images in `images/` were generated with the Codex CLI from the prompts in `prompts.txt`; the shapes and all code
-are original. No art, data or timeline from any existing game is included.
+The original artwork came from Codex CLI image generation. Lunar Judgment, Tidebreaker Leviathan, Ten Thousand Swords Return, Heavenly Sword Fan, Celestial Seal and Crimson Lotus Eruption use their respective concept images as references. The disk mask is generated by `lunar_judgment/make_mask.py`. The Celestial Seal audio cue is synthesized by [sound.py](celestial_seal/sound.py).

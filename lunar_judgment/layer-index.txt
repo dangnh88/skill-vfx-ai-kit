@@ -1,0 +1,38 @@
+ #   z  Texture             Role
+ 1   0  lunar_glow          Violet floor bounce
+ 2   1  lunar_sigil         Ground seal
+ 3   2  lunar_glow          Light at the foot of the eclipse
+ 4   2  lunar_ring          Soft wave on the stone
+ 5   3  lunar_corona        Fine leading edge of the wave
+ 6   4  lunar_glow          Backlight behind the opaque disk
+ 7   5  lunar_mask          Opaque silhouette
+ 8   6  lunar_surface       Cloud veins
+ 9   7  lunar_corona        Eclipse rim
+10   8  lunar_rune_arc      Orbit fragment 1
+11   8  lunar_rune_arc      Orbit fragment 2
+12   8  lunar_rune_arc      Orbit fragment 3
+13   8  lunar_rune_arc      Orbit fragment 4
+14   8  lunar_rune_arc      Orbit fragment 5
+15   8  lunar_rune_arc      Orbit fragment 6
+16   8  lunar_rune_arc      Orbit fragment 7
+17   8  lunar_rune_arc      Orbit fragment 8
+18   9  lunar_fissure       Fracture from contact
+19  10  lunar_slash         Single sweeping crescent and fading trail
+20  11  lunar_glow          Violet bloom
+21  11  lunar_glow          White center
+22  11  lunar_glow          Long glint
+23  11  lunar_glow          Cross glint
+24  11  lunar_glow          Horizontal glint
+25  12  lunar_shard         Faceted glass 1
+26  12  lunar_shard         Faceted glass 2
+27  12  lunar_shard         Faceted glass 3
+28  12  lunar_shard         Faceted glass 4
+29  12  lunar_shard         Faceted glass 5
+30  12  lunar_shard         Faceted glass 6
+31  12  lunar_shard         Faceted glass 7
+32  12  lunar_shard         Faceted glass 8
+33  12  lunar_shard         Faceted glass 9
+34  12  lunar_shard         Faceted glass 10
+35  13  lunar_dot           Rising flecks
+36  13  lunar_splinter      Fine splinters
+37  13  lunar_dot           Violet motes
