@@ -206,6 +206,73 @@ EFFECTS['thunder_judgment'] = {
     'layers': thunder,
 }
 
+# ---------- Meteor Storm ----------
+# Three meteors fall out of the sky onto three spots of the floor, the big one last and nearest. Each spot first shows a
+# red warning ring closing in on the ground; the meteor dives in along a straight line (it turns along its path on
+# screen, for any camera) carrying its own light; then the 8-frame explosion, a flash, the blast's light, a magma crater
+# and a scorch mark on the ground, a shockwave ring, embers and rock chips that bounce, and smoke.
+METEOR_ART = -39.7            # the meteor image points down-right: its tail goes [-0.769, 0.639] from the rock
+SKY = (-2.6, 5.2, -2.1)       # where each meteor starts, relative to its spot
+
+
+def meteor(spot, t_warn, k):
+    """One meteor: warning at t_warn, the fall 0.08 s later (0.42 s long), impact at t_warn + 0.5. k = size."""
+    x, z = spot
+    hit = t_warn + 0.5
+    fall = [{'t': 0, 'x': x + SKY[0], 'y': SKY[1], 'z': z + SKY[2], 's': 0.75 * k, 'a': 0},
+            {'t': 0.04, 'a': 1}, {'t': 0.42, 'x': x, 'y': 0.15, 'z': z, 's': 0.95 * k, 'a': 1, 'ease': 'in2'},
+            {'t': 0.435, 'a': 0}]
+    return [
+        layer('ground', 'ring', [{'t': 0, 's': 1.1 * k, 'a': 0, 'tint': '#ff2a10'}, {'t': 0.1, 's': 1.0 * k, 'a': 0.95},
+                                 {'t': 0.5, 's': 0.45 * k, 'a': 0.95, 'tint': '#ff9a3a'}, {'t': 0.52, 'a': 0}],
+              x=x, z=z, delay=t_warn, order=2),
+        layer('ground', 'glow', [{'t': 0, 's': 0.4 * k, 'a': 0, 'tint': '#1a0c06'}, {'t': 0.5, 's': 1.6 * k, 'a': 0.5, 'ease': 'in'},
+                                 {'t': 0.52, 'a': 0}], blend='normal', x=x, z=z, delay=t_warn, order=0),
+        layer('billboard', 'meteor', fall, delay=t_warn + 0.08, pivot=[0.879, 0.138], face_motion=METEOR_ART, order=6),
+        light([{**{f: v for f, v in key.items() if f in ('t', 'x', 'y', 'z', 'ease')}, 'i': 0 if key['a'] == 0 else 18 * k,
+                'tint': '#ff9a3a'} for key in [dict(fall[0]), {**fall[0], **fall[1]}, fall[2], {**fall[2], **fall[3]}]],
+              distance=7, delay=t_warn + 0.08),
+        # impact
+        *[blink(f'explosion-{i + 1}', hit + 0.07 * i, s=(0.95 + 0.04 * i) * k, hold=0.07, fade=0.03, x=x, y=0, z=z,
+                pivot=[0.5, 0.3], depth=False, order=7) for i in range(8)],
+        layer('billboard', 'glow', [{'t': 0, 's': 0.5, 'a': 0, 'tint': '#fff4d0'}, {'t': 0.05, 's': 2.2 * k, 'a': 0.55, 'ease': 'out'},
+                                    {'t': 0.3, 's': 3 * k, 'a': 0, 'tint': '#ff7a2a'}], x=x, y=0.5, z=z, delay=hit, order=8),
+        layer('ground', 'magma-crater', [{'t': 0, 's': 0.3 * k, 'a': 0}, {'t': 0.08, 's': 0.8 * k, 'a': 1, 'ease': 'out'},
+                                         {'t': 0.6, 's': 0.82 * k, 'a': 0.85}, {'t': 2.6 - hit - 0.4, 's': 0.84 * k, 'a': 0.35, 'tint': '#ff5a1a'},
+                                         {'t': 2.6 - hit, 'a': 0}], x=x, z=z, delay=hit + 0.02, order=1),
+        layer('ground', 'glow', [{'t': 0, 's': 0.5 * k, 'a': 0, 'tint': '#140a05'}, {'t': 0.15, 's': 2 * k, 'a': 0.65, 'ease': 'out'},
+                                 {'t': 2.75 - hit, 's': 2.1 * k, 'a': 0.5}], blend='normal', x=x, z=z, delay=hit, order=0),
+        layer('ground', 'ring', [{'t': 0, 's': 0.2, 'a': 1, 'tint': '#ffe7a0'}, {'t': 0.45, 's': 1.3 * k, 'a': 0, 'tint': '#ff4a1a', 'ease': 'out'}],
+              x=x, z=z, delay=hit + 0.01, order=3),
+        layer('particles', 'dot', x=x, y=0.3, z=z, delay=hit + 0.03, order=9, emitter={
+            'count': round(26 * k), 'emit': 0.08, 'life': 1.0, 'life_var': 0.3, 'shape': 'disc', 'area': [0.25, 0.1, 0.25],
+            'dir': [0, 1, 0], 'spread': 70, 'speed': 3.2 * k, 'speed_var': 1.1, 'gravity': [0, -7, 0], 'bounce': 0.35,
+            'size': [0.11, 0.03], 'size_var': 0.03, 'color': ['#fff2b0', 1, '#ff3c00', 0]}),
+        layer('particles', 'shard', blend='normal', x=x, y=0.2, z=z, delay=hit + 0.02, order=9, emitter={
+            'count': round(12 * k), 'emit': 0.08, 'life': 1.0, 'life_var': 0.25, 'shape': 'disc', 'area': [0.2, 0.05, 0.2],
+            'dir': [0, 1, 0], 'spread': 75, 'speed': 3.8 * k, 'speed_var': 1.3, 'gravity': [0, -11, 0], 'bounce': 0.3,
+            'size': [0.15, 0.08], 'size_var': 0.05, 'spin': [0, 0], 'spin_var': 180, 'color': ['#ffcf8a', 1, '#5a2a12', 0.8]}),
+        layer('particles', 'smoke', blend='normal', x=x, y=0.8, z=z, delay=hit + 0.25, order=5, emitter={
+            'count': 8, 'emit': 0.35, 'life': 1.2, 'life_var': 0.35, 'shape': 'disc', 'area': [0.4 * k, 0.15, 0.4 * k],
+            'dir': [0, 1, 0], 'spread': 35, 'speed': 0.5, 'speed_var': 0.15,
+            'size': [0.9 * k, 1.8 * k], 'size_var': 0.25, 'spin': [0, 60], 'spin_var': 90, 'color': ['#4a443e', 0.6, '#1e1c1a', 0]}),
+        light([{'t': 0, 'i': 0, 'tint': '#ffd890'}, {'t': 0.04, 'i': 50 * k, 'ease': 'out'}, {'t': 0.35, 'i': 26 * k, 'tint': '#ff7a20'},
+               {'t': 1.0, 'i': 12 * k}, {'t': 2.7 - hit, 'i': 0}], x=x, y=1.1, z=z, distance=9, delay=hit),
+    ]
+
+
+EFFECTS['meteor_storm'] = {
+    'about': 'Three meteors: a red warning ring closes in on each spot of the floor, the meteor dives in from the sky '
+             'with its own light, then an 8-frame explosion, the blast lights the floor, a magma crater, scorch and '
+             'shockwave on the ground, bouncing embers and rock chips, smoke; the last one is the biggest. 3 shakes.',
+    'duration': 2.8, 'px': PX,
+    'camera': {'target': [0, 1.3, 0.2], 'dist': 10.5, 'azim': 15, 'elev': 22, 'fov': 42},
+    'shake': [{'at': 0.55, 'duration': 0.3, 'times': 4, 'x': 0.035, 'y': 0.05},
+              {'at': 0.8, 'duration': 0.3, 'times': 4, 'x': 0.035, 'y': 0.05},
+              {'at': 1.08, 'duration': 0.55, 'times': 6, 'x': 0.08, 'y': 0.1}],
+    'layers': meteor((-2.0, -1.0), 0.05, 0.85) + meteor((2.0, -0.1), 0.3, 0.85) + meteor((0.0, 1.1), 0.58, 1.25),
+}
+
 spec = {'floor': {'file': 'images/floor-top.png', 'size': 12, 'repeat': 3}, 'effects': EFFECTS}
 (HERE / 'effects3d.json').write_text(json.dumps(spec, indent=1))
 print(len(EFFECTS), 'effects:', ', '.join(f'{k} ({len(v["layers"])} layers)' for k, v in EFFECTS.items()))

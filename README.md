@@ -152,13 +152,13 @@ The three ultimates needed 9 more calls:
 
 ## 3D branch: the same stills in a real 3D scene
 
-![Healing Circle, Fireball and Thunder Judgment in 3D, the camera orbiting](media/3d-run.gif)
+![Healing Circle, Fireball, Thunder Judgment and Meteor Storm in 3D, the camera orbiting](media/3d-run.gif)
 
 [`3d/`](3d/README.md) puts the same AI textures into a Three.js scene, so the camera can orbit. A sigil that the 2D
 player squashes flat becomes a plane lying on the floor. A bolt or a pillar becomes an upright plane that turns to face
 the camera. A fireball becomes a sprite that flies through space and carries a real light, which lights the floor under
-it. Three sample effects are included: Healing Circle, Fireball and Thunder Judgment. The only new AI image is a
-top-down floor. Three.js is vendored, so there is nothing to install. See [3d/README.md](3d/README.md).
+it. Four sample effects are included: Healing Circle, Fireball, Thunder Judgment and Meteor Storm. The only new AI
+image is a top-down floor. Three.js is vendored, so there is nothing to install. See [3d/README.md](3d/README.md).
 
 ## What's inside
 
@@ -173,7 +173,7 @@ Everything here runs locally with no build system:
 | `preview.cjs` | Bundles standalone players and exports frames for Tidebreaker Leviathan, Ten Thousand Swords Return, Heavenly Sword Fan, Celestial Seal, Crimson Lotus Eruption, Astral Orrery and Meteorfall |
 | `build.py` | Turns raw images into textures (trim, resize, black → color + alpha, cut grids, measure the meteor) and crops the floor |
 | `player.html` | A small canvas player for the built effects, no dependencies |
-| `3d/` | The 3D player (Three.js, vendored), `make_effects3d.py` and three sample effects in 3D |
+| `3d/` | The 3D player (Three.js, vendored), `make_effects3d.py` and four sample effects in 3D |
 | `media/` | The pictures, videos and GIFs in this README (not needed to run anything) |
 | `kit-run.mp4` | Original reel with the first 9 effects back to back (21.5 s), played by `player.html` on the stone floor |
 

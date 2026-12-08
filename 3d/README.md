@@ -21,7 +21,7 @@ Three.js r187 is vendored in `vendor/` (MIT), so there is nothing to install.
 |---|---|---|
 | Sigil, ring, scorch, cracks squashed flat (`fixed: {sy: 0.45}`) | `ground` | A plane lying on the floor at full aspect. `r` spins it seen from above |
 | Pillar of light, lightning bolt | `axis` | An upright plane that turns around y to face the camera. Pivot y 0 = its foot on the floor |
-| Fireball, explosion, flash | `billboard` | A sprite that always faces the camera. `face_motion: true` turns it along its path on screen. `depth: false` keeps a burst on the floor from being cut by it |
+| Fireball, meteor, explosion, flash | `billboard` | A sprite that always faces the camera. `face_motion: true` turns it along its path on screen (a number instead gives the direction the art points, as for the diagonal meteor). `depth: false` keeps a burst on the floor from being cut by it |
 | Glow under a hit (fake lighting) | `light` | A real point light: the floor lights up under the fireball as it flies, and at each lightning strike |
 | Dark overlay ("the sky darkens") | `ambient` | A factor on the arena's own lights |
 | Particles (2D angle and gravity) | `particles` | A 3D emitter: box or disc area, a direction cone, radial and swirl around the emitter, gravity, `bounce` off the floor |
@@ -30,7 +30,7 @@ Units are metres with y up; 1 px of the 2D kit is 1 cm (`px: 0.01`). Keys work a
 r, a, tint, i, ease`. A field you leave out keeps its previous value. The full model is in the comment at the top of
 `player3d.html`.
 
-## The three sample effects
+## The four sample effects
 
 - **Healing Circle** (9 layers): the sigil and a counter-rotating copy lie on the floor, two rings spread on it, and a
   pillar of light faces the camera. Leaves and motes float up, and a green light washes the floor.
@@ -40,6 +40,10 @@ r, a, tint, i, ease`. A field you leave out keeps its previous value. The full m
 - **Thunder Judgment** (38 layers): the arena darkens and the sigil charges. The main bolt strikes twice (8-frame
   flipbook), and two side bolts hit around it at different depths. Every strike flashes a light over the floor, then
   come cracks and rings on the ground, bouncing shards, and two camera shakes.
+- **Meteor Storm** (60 layers): three meteors, the last one the biggest. A red warning ring closes in on each spot of
+  the floor, then the meteor dives in from the sky with its own light. The diagonal meteor image turns so its head
+  points along its path from any camera. Each impact brings an 8-frame explosion, the blast's light, a magma crater, a
+  scorch mark and a shockwave on the ground, bouncing embers and rock chips, and smoke. Three camera shakes.
 
 **Limit:** upright and camera-facing planes are still flat images. Seen from straight above, a bolt shows as a thin
 zig-zag. Keep the camera below about 60° of elevation, as most 3D action games do.

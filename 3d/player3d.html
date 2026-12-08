@@ -32,7 +32,8 @@
 //           keys:[{t, x, y, z, s|sx|sy, r, a, tint, i, ease}]}   keys as in the 2D kit: interpolated at 60 fps, a missing
 //           field keeps its previous value, the layer disappears after its last key. Size = texture px * fx.px * s.
 //   type billboard  a sprite that always faces the camera (r = roll, degrees clockwise on screen); face_motion: true
-//                   turns it along its motion as seen on screen (the art points right), for any camera
+//                   turns it along its motion as seen on screen (the art points right), for any camera; a number
+//                   instead of true = the direction the art points, degrees counter-clockwise from right
 //   type ground     a plane lying on the floor (r = spin seen from above, degrees clockwise); lifted a hair per order
 //   type axis       a vertical plane that turns around y to face the camera (pillars, beams, bolts); pivot y 0 = bottom
 //   type light      a point light (keys i = intensity in candela, tint = color) that lights the floor
@@ -62,7 +63,7 @@ const composer=new EffectComposer(renderer);composer.setPixelRatio(1);composer.s
 composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(W,H),0.28,0.4,0.85);composer.addPass(bloom);composer.addPass(new OutputPass());
 
-const EASE={linear:p=>p,out:p=>1-(1-p)**3,in:p=>p**3,out2:p=>1-(1-p)**2};
+const EASE={linear:p=>p,out:p=>1-(1-p)**3,in:p=>p**3,out2:p=>1-(1-p)**2,in2:p=>p*p};
 const BLEND={add:THREE.AdditiveBlending,normal:THREE.NormalBlending};
 const mix=(a,b,t)=>a+(b-a)*t,DEG=Math.PI/180;
 let data,tex={},group=null,cur=null;
@@ -203,7 +204,7 @@ function render(name,t,opt={}){
   if(l.type==='billboard'){o.scale.set(w*v.sx,h*v.sy,1);o.material.rotation=-v.r*DEG;
    if(l.face_motion){const n=keyState(l,age+0.02);if(n){camera.updateMatrixWorld();
     const a=new THREE.Vector3((l.x??0)+v.x,(l.y??0)+v.y,(l.z??0)+v.z).project(camera),b=new THREE.Vector3((l.x??0)+n.x,(l.y??0)+n.y,(l.z??0)+n.z).project(camera);
-    if(Math.hypot(b.x-a.x,b.y-a.y)>1e-6)o.material.rotation=Math.atan2((b.y-a.y)*H,(b.x-a.x)*W)}}}
+    if(Math.hypot(b.x-a.x,b.y-a.y)>1e-6)o.material.rotation=Math.atan2((b.y-a.y)*H,(b.x-a.x)*W)-(l.face_motion===true?0:l.face_motion)*DEG}}}
   else if(l.type==='ground'){o.scale.set(w*v.sx,1,h*v.sy);o.rotation.y=-v.r*DEG;o.position.y+=0.004+0.002*(l.order??0)}
   else{o.scale.set(w*v.sx,h*v.sy,1);o.rotation.y=Math.atan2(camera.position.x-o.position.x,camera.position.z-o.position.z)}
   o.material.opacity=Math.max(0,Math.min(1,v.a));o.material.color.copy(v.col);
