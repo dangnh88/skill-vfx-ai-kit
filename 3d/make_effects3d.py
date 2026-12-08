@@ -7,9 +7,25 @@ becomes an `axis` plane that turns to face the camera; a burst or a fireball sta
 Units: metres, y up; PX converts the 2D kit's pixels to metres.
 """
 import json
+import sys
 from pathlib import Path
 
+from PIL import Image
+
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from build import source_alpha, to_color_alpha      # noqa: E402  the 2D kit's texture steps
+
+# The 3D branch's own images (3d/images): name -> (file, longest side in px, alpha). alpha 'source' keeps the PNG's
+# own transparency (toon art with dark ink outlines); 'black' turns a black background into alpha (glowing art).
+OWN_TEXTURES = {
+    'toon-poof': ('toon-poof.png', 300, 'source'),
+    'toon-starburst': ('toon-starburst.png', 340, 'source'),
+    'toon-star': ('toon-star.png', 72, 'source'),
+    'toon-scorch': ('toon-scorch.png', 420, 'source'),
+    'toon-ring': ('toon-ring.png', 384, 'black'),
+    'toon-spark': ('toon-spark.png', 110, 'black'),
+}
 PX = 0.01                     # 1 px of the 2D kit = 1 cm
 EFFECTS = {}
 
@@ -372,6 +388,86 @@ EFFECTS['ice_chain'] = {
     'layers': ice,
 }
 
-spec = {'floor': {'file': 'images/floor-top.png', 'size': 12, 'repeat': 3}, 'effects': EFFECTS}
+# ---------- Toon Explosion ----------
+# A cartoon blast built from five ingredients, all new AI stills with ink outlines: an impact starburst, a cluster of
+# smoke poofs, a shockwave ring on the ground, comic sparks and stars, and a scorch decal. Toon timing: the starburst
+# pops with an overshoot, the poofs boing up and later shrink away to nothing instead of fading; sparks turn along
+# their flight (particles `align`), stars spin and bounce on the floor; the scorch's glowing cracks cool down.
+POOFS = [  # (x, y, z, size, delay) of the smoke cluster around the blast, a rough dome
+    (0.0, 1.05, 0.0, 1.0, 0.03), (-0.75, 0.75, 0.25, 0.8, 0.05), (0.8, 0.7, 0.1, 0.85, 0.06),
+    (-0.35, 1.6, -0.2, 0.75, 0.08), (0.45, 1.55, -0.15, 0.7, 0.09), (0.1, 0.55, 0.65, 0.75, 0.07),
+    (-0.2, 0.6, -0.7, 0.8, 0.1), (1.05, 1.25, -0.4, 0.55, 0.12), (-1.1, 1.3, -0.25, 0.55, 0.13),
+]
+toon = []
+for i, (x, y, z, k, d) in enumerate(POOFS):
+    gone = 0.95 + 0.065 * i
+    toon.append(layer('billboard', 'toon-poof', [
+        {'t': 0, 's': 0.05, 'r': 0, 'a': 1, 'tint': '#ff8a2a'},
+        {'t': 0.13, 's': 1.12 * k, 'r': 6 if i % 2 else -6, 'y': 0.12, 'ease': 'out', 'tint': '#ffa448'},
+        {'t': 0.22, 's': 0.96 * k, 'ease': 'out2'}, {'t': 0.32, 's': k, 'tint': '#ffc27a'},
+        {'t': 0.6, 's': 1.03 * k, 'y': 0.3, 'r': 9 if i % 2 else -9, 'tint': '#ffe2bc'},
+        {'t': gone - 0.2, 's': 1.06 * k, 'y': 0.5, 'r': 12 if i % 2 else -12, 'tint': '#e6dcd2'},
+        {'t': gone, 's': 0.0, 'y': 0.6, 'ease': 'in', 'tint': '#c4bab0'}],
+        blend='normal', x=x, y=y, z=z, delay=d, depth=False, order=4))
+toon += [
+    # the starburst pops in front of the cloud, a bigger orange one behind it
+    layer('billboard', 'toon-starburst', [{'t': 0, 's': 0.3, 'r': 18, 'a': 1, 'tint': '#ffb347'},
+                                          {'t': 0.07, 's': 1.55, 'r': 24, 'ease': 'out'},
+                                          {'t': 0.3, 's': 1.35, 'r': 30, 'a': 1}, {'t': 0.4, 's': 0.0, 'r': 36, 'ease': 'in'}],
+          blend='normal', y=1.0, depth=False, order=3),
+    layer('billboard', 'toon-starburst', [{'t': 0, 's': 0.2, 'r': 0, 'a': 1}, {'t': 0.06, 's': 1.15, 'r': -4, 'ease': 'out'},
+                                          {'t': 0.12, 's': 0.95}, {'t': 0.2, 's': 1.0, 'r': -8},
+                                          {'t': 0.36, 's': 0.92, 'r': -12}, {'t': 0.46, 's': 0.0, 'r': -16, 'ease': 'in'}],
+          blend='normal', y=1.0, z=0.3, depth=False, order=7),
+    layer('billboard', 'glow', [{'t': 0, 's': 0.5, 'a': 0, 'tint': '#fffbe0'}, {'t': 0.04, 's': 3.2, 'a': 0.5, 'ease': 'out'},
+                                {'t': 0.3, 's': 4, 'a': 0.25, 'tint': '#ff9a2a'}, {'t': 0.8, 's': 4.2, 'a': 0}], y=1.0, order=2),
+    # on the ground: the scorch (its cracks glow, then cool) and two shockwave rings
+    layer('ground', 'toon-scorch', [{'t': 0, 's': 0.3, 'a': 0}, {'t': 0.15, 's': 1.0, 'a': 1, 'ease': 'out'},
+                                    {'t': 1.7, 's': 1.02, 'a': 1}, {'t': 2.3, 'a': 0}], blend='normal', delay=0.04, order=0),
+    layer('ground', 'toon-scorch', [{'t': 0, 's': 0.3, 'a': 0, 'tint': '#ffb050'}, {'t': 0.15, 's': 1.0, 'a': 0.7, 'ease': 'out'},
+                                    {'t': 0.6, 'a': 0.45, 'tint': '#ff6a1a'}, {'t': 1.6, 'a': 0, 'tint': '#a02a00'}],
+          delay=0.04, order=1),
+    layer('ground', 'toon-ring', [{'t': 0, 's': 0.25, 'r': 0, 'a': 1}, {'t': 0.5, 's': 2.1, 'r': 70, 'a': 0, 'ease': 'out'}],
+          delay=0.02, order=2),
+    layer('ground', 'toon-ring', [{'t': 0, 's': 0.2, 'r': 30, 'a': 0.8}, {'t': 0.4, 's': 1.2, 'r': 110, 'a': 0, 'ease': 'out'}],
+          delay=0.12, order=2),
+    # small poofs thrown out, shrinking away; sparks along their flight; stars that spin and bounce; dark debris
+    layer('particles', 'toon-poof', blend='normal', y=0.9, delay=0.08, order=5, emitter={
+        'count': 9, 'emit': 0.06, 'life': 0.85, 'life_var': 0.2, 'shape': 'disc', 'area': [0.4, 0.2, 0.4],
+        'dir': [0, 1, 0], 'spread': 80, 'speed': 4.2, 'speed_var': 0.9, 'gravity': [0, -3, 0],
+        'size': [0.55, 0.0], 'size_var': 0.12, 'spin': [0, 40], 'spin_var': 30, 'keep_aspect': True,
+        'color': ['#ff9a3a', 1, '#e8ddd2', 1]}),
+    layer('particles', 'toon-spark', blend='normal', y=1.0, delay=0.02, order=8, emitter={
+        'count': 28, 'emit': 0.08, 'life': 0.55, 'life_var': 0.15, 'shape': 'disc', 'area': [0.4, 0.3, 0.4],
+        'dir': [0, 1, 0], 'spread': 88, 'speed': 7, 'speed_var': 2, 'gravity': [0, -9, 0], 'align': True,
+        'size': [1.1, 0.4], 'size_var': 0.15, 'keep_aspect': True, 'color': ['#fffbe0', 1, '#ff7a1a', 0]}),
+    layer('particles', 'toon-star', blend='normal', y=1.0, delay=0.05, order=8, emitter={
+        'count': 9, 'emit': 0.06, 'life': 1.2, 'life_var': 0.3, 'shape': 'disc', 'area': [0.3, 0.2, 0.3],
+        'dir': [0, 1, 0], 'spread': 65, 'speed': 4.4, 'speed_var': 1.2, 'gravity': [0, -8, 0], 'bounce': 0.45,
+        'size': [0.55, 0.32], 'size_var': 0.1, 'spin': [0, 540], 'spin_var': 180, 'keep_aspect': True,
+        'color': ['#ffffff', 1, '#ffffff', 0.3]}),
+    layer('particles', 'shard', blend='normal', y=0.4, delay=0.03, order=8, emitter={
+        'count': 16, 'emit': 0.06, 'life': 0.9, 'life_var': 0.25, 'shape': 'disc', 'area': [0.3, 0.1, 0.3],
+        'dir': [0, 1, 0], 'spread': 75, 'speed': 4, 'speed_var': 1.3, 'gravity': [0, -10, 0], 'bounce': 0.35,
+        'size': [0.13, 0.08], 'size_var': 0.04, 'spin': [0, 0], 'spin_var': 180, 'color': ['#5a3a22', 1, '#2a1a10', 0.8]}),
+    light([{'t': 0, 'i': 0, 'tint': '#fff0c0'}, {'t': 0.04, 'i': 80, 'ease': 'out'}, {'t': 0.3, 'i': 35, 'tint': '#ff9a3a'},
+           {'t': 0.9, 'i': 14}, {'t': 1.8, 'i': 0, 'tint': '#ff6a1a'}], y=1.3, z=0.6, distance=10),
+]
+EFFECTS['toon_explosion'] = {
+    'about': 'A cartoon blast from five new AI stills with ink outlines: the impact starburst pops, smoke poofs boing '
+             'up into a dome and later shrink away, a shockwave ring spreads on the ground, sparks fly along their '
+             'path, stars spin and bounce on the floor, dark debris, and a scorch decal whose cracks glow then cool.',
+    'duration': 2.4, 'px': PX,
+    'camera': {'target': [0, 0.95, 0], 'dist': 7.2, 'azim': 15, 'elev': 18, 'fov': 42},
+    'shake': [{'at': 0.0, 'duration': 0.35, 'times': 4, 'x': 0.05, 'y': 0.07}],
+    'layers': toon,
+}
+
+(HERE / 'textures').mkdir(exist_ok=True)
+for name, (file, size, alpha) in OWN_TEXTURES.items():
+    img = Image.open(HERE / 'images' / file)
+    (source_alpha if alpha == 'source' else to_color_alpha)(img, size).save(HERE / 'textures' / f'{name}.png')
+spec = {'floor': {'file': 'images/floor-top.png', 'size': 12, 'repeat': 3},
+        'textures': {name: f'textures/{name}.png' for name in OWN_TEXTURES}, 'effects': EFFECTS}
 (HERE / 'effects3d.json').write_text(json.dumps(spec, indent=1))
 print(len(EFFECTS), 'effects:', ', '.join(f'{k} ({len(v["layers"])} layers)' for k, v in EFFECTS.items()))

@@ -24,7 +24,7 @@
 // Textures are the 2D kit's: run ../build.py first (it writes ../build/textures/*.png from ../effects.json).
 // URL options: ?fx=<name>  ?t=<seconds> (freeze)  ?azim=<deg> ?elev=<deg> (camera)  ?bloom=0  ?shake=0
 // Drag to orbit, wheel to zoom; the effect's own camera comes back when you pick an effect again.
-// Testing hook: window.renderAt(name, seconds, {azim, elev, bloom, shake}) draws one frame, returns a PNG data URL.
+// Testing hook: window.renderAt(name, seconds, {azim, elev, dist, bloom, shake}) draws one frame, returns a PNG data URL.
 //
 // World: metres, y up, the floor is y = 0. Effect model (effects3d.json):
 //  layer   {type, image|particles, blend: add|normal, delay, x, y, z (position), order (draw order), pivot:[px,py],
@@ -40,8 +40,11 @@
 //   type ambient    keys i = factor on the arena's own lights (1 = normal, 0.3 = the sky darkens)
 //   type particles  emitter:{count, emit, life, life_var, shape: box|disc, area:[x,y,z], dir:[x,y,z], spread (deg),
 //                   speed, speed_var, gravity:[x,y,z], radial, swirl, size:[from,to] (m), size_var, spin:[from,to],
-//                   spin_var, color:[from, alphaFrom, to, alphaTo], keep_aspect, bounce}   simulated at 45 steps per
-//                   second; bounce (0..1) = particles hit the floor and bounce back with that part of their speed
+//                   spin_var, color:[from, alphaFrom, to, alphaTo], keep_aspect, bounce, align}   simulated at 45 steps
+//                   per second; bounce (0..1) = particles hit the floor and bounce back with that part of their speed;
+//                   align: true turns each particle along its motion on screen (the art points right: sparks, streaks)
+//  textures  the 2D kit's (../build/textures/<name>.png); effects3d.json "textures" maps extra names to files of
+//            the 3D branch's own (made by make_effects3d.py from 3d/images)
 //  camera  {target:[x,y,z], dist, azim, elev, fov}   azim 0 = looking from +z, elev = degrees above the floor
 //  shake   [{at, duration, times, x, y}]  (metres, along the screen axes)
 import * as THREE from 'three';
@@ -123,7 +126,7 @@ function build(fx){
 // ---------- particles: deterministic, re-simulated from 0 when time goes backwards ----------
 function prepareEmitter(l,index){
  const e=l.emitter,emit=e.emit??0.2,d=new THREE.Vector3(...(e.dir??[0,1,0])).normalize();
- l.cfg={bounce:e.bounce??0,count:e.count,emit,life:e.life,lifeVar:e.life_var??0,shape:e.shape??'box',area:e.area??[0,0,0],dir:d,spread:(e.spread??0)*DEG,
+ l.cfg={align:!!e.align,bounce:e.bounce??0,count:e.count,emit,life:e.life,lifeVar:e.life_var??0,shape:e.shape??'box',area:e.area??[0,0,0],dir:d,spread:(e.spread??0)*DEG,
   speed:e.speed??1,speedVar:e.speed_var??0,g:e.gravity??[0,0,0],radial:e.radial??0,swirl:e.swirl??0,size:e.size??[0.2,0.05],sizeVar:e.size_var??0,
   spin:e.spin??[0,0],spinVar:e.spin_var??0,aspect:!!e.keep_aspect,c0:new THREE.Color(e.color[0]),a0:e.color[1],c1:new THREE.Color(e.color[2]),a1:e.color[3]};
  l.cfg.max=Math.ceil(emit<0?e.count:Math.max(e.count,e.count*e.life/emit));
@@ -161,6 +164,7 @@ function stepParticles(l,ticks){
   s.all=s.all.filter(p=>p.age<p.life);s.tick++;
  }
 }
+const wa=new THREE.Vector3(),wb=new THREE.Vector3();
 function drawParticles(l,age){
  stepParticles(l,Math.round(age*45));
  const c=l.cfg,img=tex[l.particles].image,kids=l.obj.children;
@@ -168,7 +172,9 @@ function drawParticles(l,age){
   const sp=kids[i],p=l.state.all[i];if(!p){sp.visible=false;continue}
   const t=p.age/p.life,size=Math.max(0,mix(p.from,p.to,t));
   sp.visible=true;sp.position.set(p.x,p.y,p.z);sp.scale.set(size,c.aspect?size*img.height/img.width:size,1);
-  sp.material.rotation=-mix(p.rot,p.endRot,t)*DEG;sp.material.opacity=Math.max(0,Math.min(1,mix(c.a0,c.a1,t)));
+  sp.material.rotation=-mix(p.rot,p.endRot,t)*DEG;
+  if(c.align){wa.set(p.x,p.y,p.z).add(l.obj.position);wb.set(p.vx,p.vy,p.vz).multiplyScalar(0.02).add(wa);wa.project(camera);wb.project(camera);
+   if(Math.hypot(wb.x-wa.x,wb.y-wa.y)>1e-6)sp.material.rotation=Math.atan2((wb.y-wa.y)*H,(wb.x-wa.x)*W)}sp.material.opacity=Math.max(0,Math.min(1,mix(c.a0,c.a1,t)));
   sp.material.color.copy(c.c0).lerp(c.c1,t);
  }
 }
@@ -177,7 +183,8 @@ function drawParticles(l,age){
 function placeCamera(fx,opt){
  const c=fx.camera,az=(opt.azim??c.azim??0)*DEG,el=(opt.elev??c.elev??30)*DEG,[tx,ty,tz]=c.target??[0,0,0];
  camera.fov=c.fov??40;camera.updateProjectionMatrix();
- camera.position.set(tx+c.dist*Math.cos(el)*Math.sin(az),ty+c.dist*Math.sin(el),tz+c.dist*Math.cos(el)*Math.cos(az));
+ const dist=opt.dist??c.dist;
+ camera.position.set(tx+dist*Math.cos(el)*Math.sin(az),ty+dist*Math.sin(el),tz+dist*Math.cos(el)*Math.cos(az));
  controls.target.set(tx,ty,tz);camera.lookAt(tx,ty,tz);
 }
 function shakeOffset(list,age){
@@ -190,8 +197,9 @@ const right=new THREE.Vector3(),up=new THREE.Vector3();
 function render(name,t,opt={}){
  const fx=data.effects[name];
  if(cur!==name){build(fx);cur=name;userCam=false}
- if(!userCam||opt.azim!=null||opt.elev!=null)placeCamera(fx,opt);
+ if(!userCam||opt.azim!=null||opt.elev!=null||opt.dist!=null)placeCamera(fx,opt);
  const px=fx.px??0.01;let amb=1;
+ camera.updateMatrixWorld();
  for(const l of fx.layers){
   const o=l.obj,age=t-(l.delay??0);
   if(l.type==='particles'){o.visible=age>=0;l.base=l.y??0;if(age>=0){o.position.set(l.x??0,l.y??0,l.z??0);drawParticles(l,age)}continue}
@@ -225,7 +233,7 @@ async function boot(){
  const names=new Set();
  for(const fx of Object.values(data.effects))for(const l of fx.layers)names.add(l.image??l.particles);
  names.delete(undefined);
- await Promise.all([...names].map(async n=>{tex[n]=await loadTex('../build/textures/'+n+'.png')}));
+ await Promise.all([...names].map(async n=>{tex[n]=await loadTex(data.textures?.[n]??'../build/textures/'+n+'.png')}));
  const floorTex=await loadTex(data.floor.file);floorTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
  // the floor image covers data.floor.size metres; it repeats (data.floor.repeat times each way) out into the fog
  const rep=data.floor.repeat??1;floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(rep,rep);

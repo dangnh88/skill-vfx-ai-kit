@@ -2,3 +2,4 @@ build/
 __pycache__/
 images/.*.log
 generated_images/
+3d/textures/

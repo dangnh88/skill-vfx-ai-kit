@@ -1,0 +1,22 @@
+# Prompts for the 3D branch's own images (images/toon-*.png), drawn with the Codex CLI image tool.
+# Each was sent with a style reference image attached (a toon explosion breakdown sheet). The first four ask
+# for a transparent background (dark ink outlines need it); the ring and the spark are on black, made for
+# additive blending. make_effects3d.py trims and resizes them into textures/.
+
+## toon-poof.png (transparent background)
+Generate ONE image: a single cartoon smoke cloud puff cluster for a game explosion effect, 5 to 7 round billowy lobes packed together, warm cream-white tops with soft peach and orange-lit undersides, bold dark brown ink outline, cel-shaded two-tone comic VFX style like the reference, front view, centered, nothing else, no text
+
+## toon-starburst.png (transparent background)
+Generate ONE image: a single comic impact starburst for a game explosion, a jagged explosion star with 10 to 12 sharp uneven spikes, white-hot pale yellow center, bright yellow body, orange spike tips, thick dark ink outline, flat cel-shaded comic VFX style like the reference, centered, nothing else, no text
+
+## toon-star.png (transparent background)
+Generate ONE image: a single small five-pointed cartoon star sparkle, golden yellow with an orange shaded half and a thin dark ink outline, flat cel-shaded comic VFX style like the reference, centered, nothing else, no text
+
+## toon-scorch.png (transparent background)
+Generate ONE image: a single ground scorch decal for a game explosion seen exactly from straight above (top-down, a round shape, not an ellipse), a dark brown-black burnt patch with soft ragged edges fading out, thin glowing orange cracks radiating from the center outward, comic cel-shaded VFX style like the reference, centered, nothing else, no text
+
+## toon-ring.png
+Generate ONE image on a pure black background: a single shockwave ring for a game explosion seen exactly from straight above (a perfect circle, not an ellipse), made of a few thin swirling streaks of bright yellow and orange energy that whip around the circle, hollow black center, comic VFX style like the reference, centered, nothing else, no text
+
+## toon-spark.png
+Generate ONE image on a pure black background: a single comic spark streak for a game effect, horizontal, a short tapered speed line shaped like a stretched teardrop, bright white-yellow rounded head on the right tapering to a thin orange tail on the left, glowing, comic VFX style like the reference, centered, nothing else, no text
