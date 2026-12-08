@@ -30,7 +30,7 @@ Units are metres with y up; 1 px of the 2D kit is 1 cm (`px: 0.01`). Keys work a
 r, a, tint, i, ease`. A field you leave out keeps its previous value. The full model is in the comment at the top of
 `player3d.html`.
 
-## The four sample effects
+## The five sample effects
 
 - **Healing Circle** (9 layers): the sigil and a counter-rotating copy lie on the floor, two rings spread on it, and a
   pillar of light faces the camera. Leaves and motes float up, and a green light washes the floor.
@@ -44,6 +44,12 @@ r, a, tint, i, ease`. A field you leave out keeps its previous value. The full m
   the floor, then the meteor dives in from the sky with its own light. The diagonal meteor image turns so its head
   points along its path from any camera. Each impact brings an 8-frame explosion, the blast's light, a magma crater, a
   scorch mark and a shockwave on the ground, bouncing embers and rock chips, and smoke. Three camera shakes.
+- **Ice Chain** (53 layers): seven clusters of ice spikes erupt one after another along a line on the floor, each
+  bigger than the last. The 2D kit draws a cluster as one sprite; here each cluster is three upright planes (a main
+  spike and two smaller ones beside it, one mirrored), so the line keeps its body even when you look straight along it.
+  Frost spreads on the floor and a cold light runs along the line with the eruption front. Then all the clusters flash
+  white and shatter together: bouncing shards, a burst of snowflakes, and snow falling the whole time. Two camera
+  shakes.
 
 **Limit:** upright and camera-facing planes are still flat images. Seen from straight above, a bolt shows as a thin
 zig-zag. Keep the camera below about 60° of elevation, as most 3D action games do.

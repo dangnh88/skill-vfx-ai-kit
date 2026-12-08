@@ -273,6 +273,105 @@ EFFECTS['meteor_storm'] = {
     'layers': meteor((-2.0, -1.0), 0.05, 0.85) + meteor((2.0, -0.1), 0.3, 0.85) + meteor((0.0, 1.1), 0.58, 1.25),
 }
 
+# ---------- Ice Chain ----------
+# Seven clusters of ice spikes erupt one after another along a line on the floor, each bigger than the last, then all
+# shatter together. In 2D a cluster is one sprite; here each cluster is three upright planes (a main spike and two
+# smaller ones beside it, one mirrored) that turn to face the camera, so it keeps some body from any side. Frost lies
+# on the floor along the line, a cold light runs along it with the eruption front, and snow falls the whole time.
+LINE_A, LINE_B = (-2.7, 1.1), (2.5, -1.0)          # the line's ends on the floor (x, z), from the caster outward
+SIDE = (0.38, 0.94)                                # unit vector across the line, in the floor plane
+ICE, ICE_DEEP = '#bfefff', '#4aa6ff'
+SHATTER = 1.09                                     # every cluster breaks at this time
+
+
+def on_line(u, side=0.0):
+    return (LINE_A[0] + u * (LINE_B[0] - LINE_A[0]) + side * SIDE[0],
+            LINE_A[1] + u * (LINE_B[1] - LINE_A[1]) + side * SIDE[1])
+
+
+def spike(t, x, z, s, flip=1, glint=True):
+    """One upright ice plane: pops up (overshoot 15%), settles, holds, flashes white and breaks at SHATTER."""
+    hold = SHATTER - t
+    out = [layer('axis', 'ice-spikes', [{'t': 0, 'sx': flip * s * 0.5, 'sy': s * 0.05, 'a': 0.9},
+                                        {'t': 0.08, 'sx': flip * s, 'sy': s * 1.15, 'a': 1, 'ease': 'out'},
+                                        {'t': 0.14, 'sy': s * 0.97}, {'t': 0.2, 'sy': s},
+                                        {'t': hold - 0.04, 'sx': flip * s, 'sy': s, 'a': 1},
+                                        {'t': hold, 'sx': flip * s * 1.1, 'sy': s * 1.05, 'a': 0}],
+                 blend='normal', x=x, z=z, delay=t, order=5)]
+    if glint:
+        out.append(layer('axis', 'ice-spikes', [{'t': 0, 'sx': flip * s * 0.5, 'sy': s * 0.05, 'a': 0, 'tint': ICE},
+                                                {'t': 0.08, 'sx': flip * s, 'sy': s * 1.15, 'a': 0.9, 'ease': 'out'},
+                                                {'t': 0.25, 'sy': s, 'a': 0.25}, {'t': hold - 0.14, 'a': 0.25},
+                                                {'t': hold - 0.04, 'a': 0.9, 'tint': '#ffffff'}, {'t': hold, 'a': 0}],
+                         x=x, z=z, delay=t, order=6))
+    return out
+
+
+ice = []
+CLUSTERS = [(0.1, 0.0, 0.55, 0.3), (0.16, 0.16, 0.65, -0.3), (0.22, 0.31, 0.75, 0.25), (0.28, 0.47, 0.85, -0.25),
+            (0.34, 0.63, 0.95, 0.2), (0.4, 0.8, 1.05, -0.15), (0.52, 1.0, 1.6, 0.0)]   # (time, u along line, size, side)
+for i, (t, u, s, side) in enumerate(CLUSTERS):
+    x, z = on_line(u, side)
+    ice += spike(t, x, z, s)
+    # two smaller spikes beside it (one mirrored), a beat later, so the cluster has depth
+    for j, (dx, k, dt) in enumerate(((0.45, 0.6, 0.03), (-0.4, 0.5, 0.05))):
+        sx_, sz_ = on_line(u + (0.03 if j else -0.03), side + dx * (0.6 + s * 0.4))
+        ice += spike(t + dt, sx_, sz_, s * k, flip=-1 if j else 1, glint=False)
+    # chips thrown up as it breaks out of the floor, and the shatter
+    ice.append(layer('particles', 'shard', x=x, y=0.1, z=z, delay=t, order=8, emitter={
+        'count': 8, 'emit': 0.08, 'life': 0.45, 'life_var': 0.12, 'shape': 'disc', 'area': [0.15, 0.05, 0.15],
+        'dir': [0, 1, 0], 'spread': 55, 'speed': 1.6 + 1.3 * s, 'speed_var': 0.5, 'gravity': [0, -7, 0], 'bounce': 0.3,
+        'size': [0.1, 0.03], 'size_var': 0.03, 'spin': [0, 0], 'spin_var': 180, 'color': ['#ffffff', 1, '#6fc8ff', 0]}))
+    ice.append(layer('particles', 'shard', x=x, y=0.55 * s, z=z, delay=SHATTER - 0.04, order=8, emitter={
+        'count': round(10 + 10 * s), 'emit': 0.08, 'life': 0.9, 'life_var': 0.25, 'shape': 'box',
+        'area': [0.25 * s, 0.45 * s, 0.25 * s], 'dir': [0, 1, 0], 'spread': 100, 'speed': 1.5 + 2.2 * s, 'speed_var': 0.7,
+        'gravity': [0, -7, 0], 'bounce': 0.3, 'size': [0.16, 0.05], 'size_var': 0.05, 'spin': [0, 0], 'spin_var': 180,
+        'color': ['#ffffff', 1, ICE_DEEP, 0]}))
+# frost on the floor along the line
+for t, u, s in ((0.05, 0.0, 0.42), (0.17, 0.31, 0.57), (0.29, 0.63, 0.72), (0.45, 0.98, 0.9)):
+    x, z = on_line(u)
+    ice.append(layer('ground', 'frost', [{'t': 0, 's': s * 0.27, 'a': 0}, {'t': 0.25, 's': s, 'a': 0.85, 'ease': 'out'},
+                                         {'t': 1.1, 's': s * 1.07, 'a': 0.7}, {'t': 1.75, 's': s * 1.1, 'a': 0}],
+                     x=x, z=z, delay=t, order=1, r=40 * u))
+xe, ze = on_line(1.0)
+xm, zm = on_line(0.5)
+ice += [
+    # the last, biggest cluster: a flash and a ring on the ground
+    layer('billboard', 'glow', [{'t': 0, 's': 0.5, 'a': 0, 'tint': '#e6faff'}, {'t': 0.05, 's': 2.4, 'a': 0.5, 'ease': 'out'},
+                                {'t': 0.35, 's': 3.4, 'a': 0, 'tint': '#5ab4ff'}], x=xe, y=1.3, z=ze, delay=0.52, order=9),
+    layer('ground', 'ring', [{'t': 0, 's': 0.2, 'a': 1, 'tint': '#ffffff'}, {'t': 0.45, 's': 1.5, 'a': 0, 'tint': ICE_DEEP, 'ease': 'out'}],
+          x=xe, z=ze, delay=0.52, order=2),
+    # the shatter: a cold flash over the line, snowflakes burst out
+    layer('billboard', 'glow', [{'t': 0, 's': 1, 'a': 0, 'tint': '#ffffff'}, {'t': 0.05, 's': 4.2, 'a': 0.2, 'ease': 'out'},
+                                {'t': 0.35, 's': 6.5, 'a': 0, 'tint': '#7cc8ff'}], x=xm, y=1.0, z=zm, delay=SHATTER - 0.04, order=9),
+    layer('particles', 'snowflake', x=xm, y=0.8, z=zm, delay=SHATTER - 0.04, order=9, emitter={
+        'count': 44, 'emit': 0.08, 'life': 1.6, 'life_var': 0.45, 'shape': 'disc', 'area': [2.4, 0.5, 2.4],
+        'dir': [0, 1, 0], 'spread': 90, 'speed': 1.2, 'speed_var': 0.45, 'gravity': [0, -0.6, 0],
+        'size': [0.22, 0.1], 'size_var': 0.06, 'spin': [0, 180], 'spin_var': 90, 'color': ['#ffffff', 1, '#9adfff', 0]}),
+    # snow falling over the whole area from the start
+    layer('particles', 'snowflake', x=0, y=3.2, z=0, order=9, emitter={
+        'count': 30, 'emit': -1, 'life': 2.4, 'life_var': 0.5, 'shape': 'box', 'area': [3.6, 0.2, 2.2],
+        'dir': [0, -1, 0], 'spread': 15, 'speed': 0.8, 'speed_var': 0.25,
+        'size': [0.16, 0.08], 'size_var': 0.05, 'spin': [0, 120], 'spin_var': 90, 'color': ['#ffffff', 0.9, '#bfe8ff', 0]}),
+    # a cold light that runs along the line with the eruption front, then the shatter's flash
+    light([{'t': 0, 'i': 0, 'x': LINE_A[0], 'z': LINE_A[1], 'tint': '#9fdcff'},
+           {'t': 0.1, 'i': 14}, {'t': 0.52, 'i': 22, 'x': xe, 'z': ze}, {'t': 0.6, 'i': 34, 'tint': '#d8f4ff'},
+           {'t': 0.9, 'i': 16, 'tint': '#9fdcff'}, {'t': SHATTER - 0.06, 'i': 14}, {'t': 1.6, 'i': 0}], y=0.9, distance=7),
+    light([{'t': 0, 'i': 0, 'tint': '#e6faff'}, {'t': 0.05, 'i': 32, 'ease': 'out'}, {'t': 0.5, 'i': 8, 'tint': '#5ab4ff'},
+           {'t': 1.0, 'i': 0}], x=xm, y=1.4, z=zm, distance=10, delay=SHATTER - 0.04),
+]
+EFFECTS['ice_chain'] = {
+    'about': 'Seven clusters of ice spikes erupt one after another along a line on the floor, each bigger than the '
+             'last (each cluster is three upright planes that turn to face the camera); frost spreads on the floor, '
+             'a cold light runs along the line; all of them flash white and shatter together, shards bounce, '
+             'snowflakes burst out, snow falls the whole time. 2 shakes.',
+    'duration': 2.4, 'px': PX,
+    'camera': {'target': [0, 0.9, 0], 'dist': 8.6, 'azim': 18, 'elev': 22, 'fov': 42},
+    'shake': [{'at': 0.52, 'duration': 0.3, 'times': 4, 'x': 0.035, 'y': 0.05},
+              {'at': SHATTER - 0.04, 'duration': 0.4, 'times': 5, 'x': 0.06, 'y': 0.05}],
+    'layers': ice,
+}
+
 spec = {'floor': {'file': 'images/floor-top.png', 'size': 12, 'repeat': 3}, 'effects': EFFECTS}
 (HERE / 'effects3d.json').write_text(json.dumps(spec, indent=1))
 print(len(EFFECTS), 'effects:', ', '.join(f'{k} ({len(v["layers"])} layers)' for k, v in EFFECTS.items()))
