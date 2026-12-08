@@ -1,0 +1,50 @@
+# 3D branch: the same AI stills, placed in a 3D scene
+
+The 2D kit fakes depth on a fixed camera. A sigil is "on the floor" because it is squashed to 45% height. A bolt
+"stands" because it is drawn upright. This folder takes the **same textures** (`../build/textures`, made by `../build.py`)
+into a real 3D scene with Three.js, so the camera can orbit and the effects still read right from any side.
+There are no new AI images except the floor, `images/floor-top.png`, which is painted top-down so it can tile.
+
+```bash
+python3 ../build.py            # the 2D kit's textures (once)
+python3 make_effects3d.py      # writes effects3d.json
+python3 -m http.server 8778 --directory ..   # then open http://127.0.0.1:8778/3d/player3d.html
+```
+
+Drag to orbit and use the wheel to zoom. URL options: `?fx=fireball`, `?t=0.7` (freeze a frame), `?azim=90&elev=30`,
+`?bloom=0`, `?shake=0`.
+Three.js r187 is vendored in `vendor/` (MIT), so there is nothing to install.
+
+## How a 2D layer becomes a 3D layer
+
+| 2D trick | 3D layer type | What it is |
+|---|---|---|
+| Sigil, ring, scorch, cracks squashed flat (`fixed: {sy: 0.45}`) | `ground` | A plane lying on the floor at full aspect. `r` spins it seen from above |
+| Pillar of light, lightning bolt | `axis` | An upright plane that turns around y to face the camera. Pivot y 0 = its foot on the floor |
+| Fireball, explosion, flash | `billboard` | A sprite that always faces the camera. `face_motion: true` turns it along its path on screen. `depth: false` keeps a burst on the floor from being cut by it |
+| Glow under a hit (fake lighting) | `light` | A real point light: the floor lights up under the fireball as it flies, and at each lightning strike |
+| Dark overlay ("the sky darkens") | `ambient` | A factor on the arena's own lights |
+| Particles (2D angle and gravity) | `particles` | A 3D emitter: box or disc area, a direction cone, radial and swirl around the emitter, gravity, `bounce` off the floor |
+
+Units are metres with y up; 1 px of the 2D kit is 1 cm (`px: 0.01`). Keys work as in the 2D kit: `t, x, y, z, s|sx|sy,
+r, a, tint, i, ease`. A field you leave out keeps its previous value. The full model is in the comment at the top of
+`player3d.html`.
+
+## The three sample effects
+
+- **Healing Circle** (9 layers): the sigil and a counter-rotating copy lie on the floor, two rings spread on it, and a
+  pillar of light faces the camera. Leaves and motes float up, and a green light washes the floor.
+- **Fireball** (18 layers): the ball lobs from the hand to a spot on the floor and carries a light with it, with two
+  ghost copies trailing. On impact come an 8-frame explosion standing on the floor, a flash, the blast's light, a scorch
+  mark and a shockwave ring on the ground, embers that bounce, and smoke.
+- **Thunder Judgment** (38 layers): the arena darkens and the sigil charges. The main bolt strikes twice (8-frame
+  flipbook), and two side bolts hit around it at different depths. Every strike flashes a light over the floor, then
+  come cracks and rings on the ground, bouncing shards, and two camera shakes.
+
+**Limit:** upright and camera-facing planes are still flat images. Seen from straight above, a bolt shows as a thin
+zig-zag. Keep the camera below about 60° of elevation, as most 3D action games do.
+
+## Testing hook
+
+`window.renderAt(name, seconds, {azim, elev, bloom, shake})` draws one frame and returns a PNG data URL. This makes
+frame-exact captures possible from Playwright.

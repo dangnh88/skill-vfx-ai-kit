@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill VFX player 3D</title>
+<link rel="icon" href="data:,">
+<style>
+ body{margin:0;background:#0d1117;color:#d8dee8;font:14px system-ui,sans-serif}
+ header{padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ button{background:#26324a;color:#e8eefc;border:1px solid #3c4d70;border-radius:6px;padding:6px 10px;cursor:pointer}
+ button.on{background:#3d5a99}
+ label{color:#9aa6bd;margin-left:8px}
+ #about{padding:0 12px 8px;color:#9aa6bd;min-height:1.2em}
+ canvas{display:block;margin:0 auto;max-width:100%}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<header id="bar"></header>
+<div id="about"></div>
+<canvas id="c" width="960" height="540"></canvas>
+<script type="module">
+// 3D skill-effect player for effects3d.json. Three.js r187 is vendored in ./vendor (MIT); nothing to install.
+// Textures are the 2D kit's: run ../build.py first (it writes ../build/textures/*.png from ../effects.json).
+// URL options: ?fx=<name>  ?t=<seconds> (freeze)  ?azim=<deg> ?elev=<deg> (camera)  ?bloom=0  ?shake=0
+// Drag to orbit, wheel to zoom; the effect's own camera comes back when you pick an effect again.
+// Testing hook: window.renderAt(name, seconds, {azim, elev, bloom, shake}) draws one frame, returns a PNG data URL.
+//
+// World: metres, y up, the floor is y = 0. Effect model (effects3d.json):
+//  layer   {type, image|particles, blend: add|normal, delay, x, y, z (position), order (draw order), pivot:[px,py],
+//           depth: false (drawn over the floor instead of cut by it: a burst standing on the ground),
+//           keys:[{t, x, y, z, s|sx|sy, r, a, tint, i, ease}]}   keys as in the 2D kit: interpolated at 60 fps, a missing
+//           field keeps its previous value, the layer disappears after its last key. Size = texture px * fx.px * s.
+//   type billboard  a sprite that always faces the camera (r = roll, degrees clockwise on screen); face_motion: true
+//                   turns it along its motion as seen on screen (the art points right), for any camera
+//   type ground     a plane lying on the floor (r = spin seen from above, degrees clockwise); lifted a hair per order
+//   type axis       a vertical plane that turns around y to face the camera (pillars, beams, bolts); pivot y 0 = bottom
+//   type light      a point light (keys i = intensity in candela, tint = color) that lights the floor
+//   type ambient    keys i = factor on the arena's own lights (1 = normal, 0.3 = the sky darkens)
+//   type particles  emitter:{count, emit, life, life_var, shape: box|disc, area:[x,y,z], dir:[x,y,z], spread (deg),
+//                   speed, speed_var, gravity:[x,y,z], radial, swirl, size:[from,to] (m), size_var, spin:[from,to],
+//                   spin_var, color:[from, alphaFrom, to, alphaTo], keep_aspect, bounce}   simulated at 45 steps per
+//                   second; bounce (0..1) = particles hit the floor and bounce back with that part of their speed
+//  camera  {target:[x,y,z], dist, azim, elev, fov}   azim 0 = looking from +z, elev = degrees above the floor
+//  shake   [{at, duration, times, x, y}]  (metres, along the screen axes)
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const q=new URLSearchParams(location.search);
+const canvas=document.getElementById('c'),W=960,H=540;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#06080c');scene.fog=new THREE.Fog('#06080c',8,19);
+const camera=new THREE.PerspectiveCamera(40,W/H,0.05,100);
+const controls=new OrbitControls(camera,canvas);let userCam=false;controls.addEventListener('start',()=>{userCam=true});
+const composer=new EffectComposer(renderer);composer.setPixelRatio(1);composer.setSize(W,H);
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(W,H),0.28,0.4,0.85);composer.addPass(bloom);composer.addPass(new OutputPass());
+
+const EASE={linear:p=>p,out:p=>1-(1-p)**3,in:p=>p**3,out2:p=>1-(1-p)**2};
+const BLEND={add:THREE.AdditiveBlending,normal:THREE.NormalBlending};
+const mix=(a,b,t)=>a+(b-a)*t,DEG=Math.PI/180;
+let data,tex={},group=null,cur=null;
+
+// the arena: an AI-painted top-down floor, lit softly so the effects' own lights show on it
+const hemi=new THREE.HemisphereLight('#9fb4d8','#0a0c10',1.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#c8d4ec',0.6);sun.position.set(3,8,4);scene.add(sun);
+const ARENA=[hemi.intensity,sun.intensity];
+
+function loadTex(url){return new Promise((ok,fail)=>new THREE.TextureLoader().load(url,t=>{t.colorSpace=THREE.SRGBColorSpace;ok(t)},undefined,()=>fail(Error('cannot load '+url))))}
+
+function prepareKeys(l){
+ let prev={x:0,y:0,z:0,sx:1,sy:1,r:0,a:1,i:0,tint:'#ffffff'};
+ l.frames=l.keys.map(k=>{const s=k.s;
+  const f={f:Math.round(k.t*60),x:k.x??prev.x,y:k.y??prev.y,z:k.z??prev.z,sx:k.sx??s??prev.sx,sy:k.sy??s??prev.sy,
+   r:k.r??prev.r,a:k.a??prev.a,i:k.i??prev.i,tint:k.tint??prev.tint,ease:EASE[k.ease??'linear']};
+  f.col=new THREE.Color(f.tint);prev=f;return f});
+}
+// the key state at a layer age, or null when the layer is not on
+function keyState(l,age){
+ const frame=age*60,F=l.frames;if(frame>=F.at(-1).f+1)return null;
+ let i=-1;for(let j=0;j<F.length;j++)if(F[j].f<=frame)i=j;if(i<0)return null;
+ const k=F[i],n=F[i+1]??k,p=n.ease((frame-k.f)/Math.max(1,n.f-k.f)),v={};
+ for(const f of ['x','y','z','sx','sy','r','a','i'])v[f]=mix(k[f],n[f],p);
+ v.col=k.col.clone().lerp(n.col,p);return v;
+}
+
+// ---------- building the scene objects of one effect ----------
+function texSize(name,px){const t=tex[name];return [t.image.width*px,t.image.height*px]}
+function material(l,map){
+ return new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,depthTest:l.depth!==false,blending:BLEND[l.blend??'add'],side:THREE.DoubleSide,fog:false});
+}
+function build(fx){
+ if(group)scene.remove(group);group=new THREE.Group();scene.add(group);
+ for(const l of fx.layers){
+  let o;
+  if(l.type==='billboard'){
+   o=new THREE.Sprite(new THREE.SpriteMaterial({map:tex[l.image],transparent:true,depthWrite:false,depthTest:l.depth!==false,blending:BLEND[l.blend??'add'],fog:false}));
+   const [px,py]=l.pivot??[0.5,0.5];o.center.set(px,py);
+  }else if(l.type==='ground'||l.type==='axis'){
+   const g=new THREE.PlaneGeometry(1,1),[px,py]=l.pivot??(l.type==='axis'?[0.5,0]:[0.5,0.5]);
+   g.translate(0.5-px,0.5-py,0);if(l.type==='ground')g.rotateX(-Math.PI/2);
+   o=new THREE.Mesh(g,material(l,tex[l.image]));
+  }else if(l.type==='ambient'){
+   o=new THREE.Object3D();
+  }else if(l.type==='light'){
+   o=new THREE.PointLight('#ffffff',0,l.distance??8,2);
+  }else if(l.type==='particles'){
+   o=new THREE.Group();prepareEmitter(l,fx.layers.indexOf(l));
+   for(let i=0;i<l.cfg.max;i++)o.add(new THREE.Sprite(new THREE.SpriteMaterial({map:tex[l.particles],transparent:true,depthWrite:false,blending:BLEND[l.blend??'add'],fog:false})));
+  }
+  if(l.keys)prepareKeys(l);
+  o.renderOrder=l.order??0;l.obj=o;group.add(o);
+ }
+}
+
+// ---------- particles: deterministic, re-simulated from 0 when time goes backwards ----------
+function prepareEmitter(l,index){
+ const e=l.emitter,emit=e.emit??0.2,d=new THREE.Vector3(...(e.dir??[0,1,0])).normalize();
+ l.cfg={bounce:e.bounce??0,count:e.count,emit,life:e.life,lifeVar:e.life_var??0,shape:e.shape??'box',area:e.area??[0,0,0],dir:d,spread:(e.spread??0)*DEG,
+  speed:e.speed??1,speedVar:e.speed_var??0,g:e.gravity??[0,0,0],radial:e.radial??0,swirl:e.swirl??0,size:e.size??[0.2,0.05],sizeVar:e.size_var??0,
+  spin:e.spin??[0,0],spinVar:e.spin_var??0,aspect:!!e.keep_aspect,c0:new THREE.Color(e.color[0]),a0:e.color[1],c1:new THREE.Color(e.color[2]),a1:e.color[3]};
+ l.cfg.max=Math.ceil(emit<0?e.count:Math.max(e.count,e.count*e.life/emit));
+ l.seed0=(index*2654435761+12345)>>>0;l.state=null;
+}
+const tmpA=new THREE.Vector3(),tmpB=new THREE.Vector3();
+function stepParticles(l,ticks){
+ const c=l.cfg,dt=1/45;
+ if(!l.state||ticks<l.state.tick)l.state={tick:0,credit:0,seed:l.seed0,all:[]};
+ const s=l.state,rnd=()=>{s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296},vary=(v,d)=>v+(2*rnd()-1)*(d||0);
+ while(s.tick<ticks){
+  if(c.emit<0||s.tick*dt<c.emit){
+   s.credit+=dt*c.max/c.life;
+   while(s.credit>=1&&s.all.length<c.max){
+    s.credit--;
+    let px,py=vary(0,c.area[1]),pz;
+    if(c.shape==='disc'){const a=rnd()*2*Math.PI,r=Math.sqrt(rnd());px=Math.cos(a)*r*c.area[0];pz=Math.sin(a)*r*c.area[2]}
+    else{px=vary(0,c.area[0]);pz=vary(0,c.area[2])}
+    // a direction inside the cone around dir
+    const ca=Math.cos(rnd()*c.spread),sa=Math.sqrt(1-ca*ca),ph=rnd()*2*Math.PI;
+    tmpA.set(1,0,0);if(Math.abs(c.dir.x)>0.9)tmpA.set(0,1,0);
+    tmpA.cross(c.dir).normalize();tmpB.copy(c.dir).cross(tmpA);
+    const sp=vary(c.speed,c.speedVar),dx=c.dir.x*ca+(tmpA.x*Math.cos(ph)+tmpB.x*Math.sin(ph))*sa,
+     dy=c.dir.y*ca+(tmpA.y*Math.cos(ph)+tmpB.y*Math.sin(ph))*sa,dz=c.dir.z*ca+(tmpA.z*Math.cos(ph)+tmpB.z*Math.sin(ph))*sa;
+    s.all.push({x:px,y:py,z:pz,vx:dx*sp,vy:dy*sp,vz:dz*sp,life:vary(c.life,c.lifeVar),age:0,
+     from:vary(c.size[0],c.sizeVar),to:c.size[1],rot:vary(c.spin[0],c.spinVar),endRot:vary(c.spin[1],c.spinVar)});
+   }
+  }
+  for(const p of s.all){
+   const r=Math.hypot(p.x,p.z)||1,ux=p.x/r,uz=p.z/r;      // radial / swirl act in the floor plane around the emitter
+   p.vx+=(c.g[0]+ux*c.radial-uz*c.swirl)*dt;p.vy+=c.g[1]*dt;p.vz+=(c.g[2]+uz*c.radial+ux*c.swirl)*dt;
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.age+=dt;
+   if(c.bounce&&p.y+l.base<0){p.y=-l.base;p.vy=-p.vy*c.bounce;p.vx*=0.6;p.vz*=0.6}
+  }
+  s.all=s.all.filter(p=>p.age<p.life);s.tick++;
+ }
+}
+function drawParticles(l,age){
+ stepParticles(l,Math.round(age*45));
+ const c=l.cfg,img=tex[l.particles].image,kids=l.obj.children;
+ for(let i=0;i<kids.length;i++){
+  const sp=kids[i],p=l.state.all[i];if(!p){sp.visible=false;continue}
+  const t=p.age/p.life,size=Math.max(0,mix(p.from,p.to,t));
+  sp.visible=true;sp.position.set(p.x,p.y,p.z);sp.scale.set(size,c.aspect?size*img.height/img.width:size,1);
+  sp.material.rotation=-mix(p.rot,p.endRot,t)*DEG;sp.material.opacity=Math.max(0,Math.min(1,mix(c.a0,c.a1,t)));
+  sp.material.color.copy(c.c0).lerp(c.c1,t);
+ }
+}
+
+// ---------- one frame ----------
+function placeCamera(fx,opt){
+ const c=fx.camera,az=(opt.azim??c.azim??0)*DEG,el=(opt.elev??c.elev??30)*DEG,[tx,ty,tz]=c.target??[0,0,0];
+ camera.fov=c.fov??40;camera.updateProjectionMatrix();
+ camera.position.set(tx+c.dist*Math.cos(el)*Math.sin(az),ty+c.dist*Math.sin(el),tz+c.dist*Math.cos(el)*Math.cos(az));
+ controls.target.set(tx,ty,tz);camera.lookAt(tx,ty,tz);
+}
+function shakeOffset(list,age){
+ let pick=null;for(const s of list??[])if(s.at<=age&&(!pick||s.at>=pick.at))pick=s;
+ if(!pick||!pick.duration)return [0,0];
+ const p=(age-pick.at)/pick.duration;if(p<=0||p>=1)return [0,0];
+ const w=Math.sin(p*2*Math.PI*pick.times)*(1-p);return [pick.x*w,pick.y*w];
+}
+const right=new THREE.Vector3(),up=new THREE.Vector3();
+function render(name,t,opt={}){
+ const fx=data.effects[name];
+ if(cur!==name){build(fx);cur=name;userCam=false}
+ if(!userCam||opt.azim!=null||opt.elev!=null)placeCamera(fx,opt);
+ const px=fx.px??0.01;let amb=1;
+ for(const l of fx.layers){
+  const o=l.obj,age=t-(l.delay??0);
+  if(l.type==='particles'){o.visible=age>=0;l.base=l.y??0;if(age>=0){o.position.set(l.x??0,l.y??0,l.z??0);drawParticles(l,age)}continue}
+  const v=age>=0?keyState(l,age):null;
+  if(!v){o.visible=false;if(l.type==='light')o.intensity=0;continue}
+  if(l.type==='ambient'){amb*=v.i;continue}
+  o.visible=true;o.position.set((l.x??0)+v.x,(l.y??0)+v.y,(l.z??0)+v.z);
+  if(l.type==='light'){o.intensity=v.i;o.color.copy(v.col);continue}
+  const [w,h]=texSize(l.image,px);
+  if(l.type==='billboard'){o.scale.set(w*v.sx,h*v.sy,1);o.material.rotation=-v.r*DEG;
+   if(l.face_motion){const n=keyState(l,age+0.02);if(n){camera.updateMatrixWorld();
+    const a=new THREE.Vector3((l.x??0)+v.x,(l.y??0)+v.y,(l.z??0)+v.z).project(camera),b=new THREE.Vector3((l.x??0)+n.x,(l.y??0)+n.y,(l.z??0)+n.z).project(camera);
+    if(Math.hypot(b.x-a.x,b.y-a.y)>1e-6)o.material.rotation=Math.atan2((b.y-a.y)*H,(b.x-a.x)*W)}}}
+  else if(l.type==='ground'){o.scale.set(w*v.sx,1,h*v.sy);o.rotation.y=-v.r*DEG;o.position.y+=0.004+0.002*(l.order??0)}
+  else{o.scale.set(w*v.sx,h*v.sy,1);o.rotation.y=Math.atan2(camera.position.x-o.position.x,camera.position.z-o.position.z)}
+  o.material.opacity=Math.max(0,Math.min(1,v.a));o.material.color.copy(v.col);
+ }
+ hemi.intensity=ARENA[0]*amb;sun.intensity=ARENA[1]*amb;
+ // screen shake: move the camera along its own right/up axes, render, put it back
+ const [sx,sy]=(opt.shake??q.get('shake')!=='0')?shakeOffset(fx.shake,t):[0,0];
+ camera.updateMatrixWorld();right.setFromMatrixColumn(camera.matrixWorld,0);up.setFromMatrixColumn(camera.matrixWorld,1);
+ camera.position.addScaledVector(right,sx).addScaledVector(up,sy);camera.updateMatrixWorld();
+ const useBloom=opt.bloom??(q.get('bloom')!=='0');
+ if(useBloom)composer.render();else renderer.render(scene,camera);
+ camera.position.addScaledVector(right,-sx).addScaledVector(up,-sy);camera.updateMatrixWorld();
+}
+window.renderAt=(name,t,opt)=>{render(name,t,opt);return canvas.toDataURL('image/png')};
+
+async function boot(){
+ data=await fetch('effects3d.json').then(r=>{if(!r.ok)throw Error('effects3d.json not found');return r.json()});
+ const names=new Set();
+ for(const fx of Object.values(data.effects))for(const l of fx.layers)names.add(l.image??l.particles);
+ names.delete(undefined);
+ await Promise.all([...names].map(async n=>{tex[n]=await loadTex('../build/textures/'+n+'.png')}));
+ const floorTex=await loadTex(data.floor.file);floorTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ // the floor image covers data.floor.size metres; it repeats (data.floor.repeat times each way) out into the fog
+ const rep=data.floor.repeat??1;floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(rep,rep);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(data.floor.size*rep,data.floor.size*rep).rotateX(-Math.PI/2),
+  new THREE.MeshStandardMaterial({map:floorTex,roughness:0.85,metalness:0}));
+ scene.add(floor);
+ const list=Object.keys(data.effects),bar=document.getElementById('bar');
+ let name=list.includes(q.get('fx'))?q.get('fx'):list[0],clock=0,last=performance.now();
+ const buttons=list.map(n=>{const b=document.createElement('button');b.textContent=n.replace(/_/g,' ');
+  b.onclick=()=>{name=n;clock=0;cur=null;sync()};bar.append(b);return b});
+ const sync=()=>{buttons.forEach((b,i)=>b.classList.toggle('on',list[i]===name));document.getElementById('about').textContent=data.effects[name].about??''};
+ sync();window.ready=true;
+ const opt={azim:q.has('azim')?Number(q.get('azim')):undefined,elev:q.has('elev')?Number(q.get('elev')):undefined};
+ if(q.has('t')){render(name,Number(q.get('t')),opt);return}
+ const tick=now=>{clock+=Math.min(0.05,(now-last)/1000);last=now;
+  if(clock>data.effects[name].duration+0.4)clock=0;
+  render(name,clock,userCam?{}:opt);controls.update();requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+}
+boot().catch(e=>{document.getElementById('about').textContent='Error: '+e.message;console.error(e)});
+</script>
+</body>
+</html>
